@@ -116,6 +116,7 @@ class SubjectController extends Controller
         $schedules = ClassSchedule::query()
             ->where('subject_id', $subject->id)
             ->whereIn('class_id', $classIds)
+            ->taughtBy($teacherId)
             ->with('class:id,name,code')
             ->orderBy('day_of_week')
             ->orderBy('start_time')

@@ -75,16 +75,28 @@ class ClassSchedule extends Model
     }
 
     /**
-     * Limit to lessons the teacher actually teaches this year: the same subject in the same class.
+     * Limit to lessons the teacher actually teaches this year.
+     *
+     * A session with its own teacher belongs to that teacher alone, so co-teachers of a class
+     * only see their own sessions. A session without one (saved before sessions stored their
+     * teacher) belongs to whoever is assigned the subject in that class.
      */
     public function scopeTaughtBy(Builder $query, int $teacherId): Builder
     {
-        return $query->whereExists(fn ($query) => $query
-            ->from('teaching_assignments')
-            ->whereColumn('teaching_assignments.class_id', 'class_schedules.class_id')
-            ->whereColumn('teaching_assignments.subject_id', 'class_schedules.subject_id')
-            ->where('teaching_assignments.teacher_id', $teacherId)
-            ->whereIn('teaching_assignments.academic_year_id', AcademicYear::where('is_active', true)->select('id')));
+        $activeYearIds = AcademicYear::where('is_active', true)->select('id');
+
+        return $query->where(fn (Builder $query) => $query
+            ->where(fn (Builder $query) => $query
+                ->where('class_schedules.teacher_id', $teacherId)
+                ->whereIn('class_schedules.class_id', Classes::whereIn('academic_year_id', $activeYearIds)->select('id')))
+            ->orWhere(fn (Builder $query) => $query
+                ->whereNull('class_schedules.teacher_id')
+                ->whereExists(fn ($query) => $query
+                    ->from('teaching_assignments')
+                    ->whereColumn('teaching_assignments.class_id', 'class_schedules.class_id')
+                    ->whereColumn('teaching_assignments.subject_id', 'class_schedules.subject_id')
+                    ->where('teaching_assignments.teacher_id', $teacherId)
+                    ->whereIn('teaching_assignments.academic_year_id', $activeYearIds))));
     }
 
     public static function formatTime(?string $time): string

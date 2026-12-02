@@ -476,4 +476,40 @@ class TeacherAreaTest extends TestCase
         $this->actingAs($teacher)->get(route('teacher.subjects.index'))
             ->assertViewHas('subjects', fn ($subjects) => $subjects->getCollection()->flatMap->schedules->pluck('subject_id')->unique()->all() === [$ownSubject->id]);
     }
+
+    public function test_co_teacher_sees_only_own_sessions_of_a_shared_subject(): void
+    {
+        $suseno = $this->makeTeacher('Suseno Khaidir');
+        $murfid = $this->makeTeacher('Murfid Isra', '999');
+        $class = $this->makeClass('X PPLG 1');
+        $subject = $this->makeSubject('Produktif PPLG', 'PPLG');
+        $this->assignTeacher($suseno, $class, $subject);
+        $this->assignTeacher($murfid, $class, $subject);
+        $monday = $this->makeSchedule($subject, $class, 1);
+        $friday = $this->makeSchedule($subject, $class, 5);
+        $monday->update(['teacher_id' => $suseno->id]);
+        $friday->update(['teacher_id' => $murfid->id]);
+
+        $this->actingAs($suseno)->get(route('teacher.dashboard'))
+            ->assertViewHas('schedules', fn ($schedules) => $schedules->pluck('id')->all() === [$monday->id]);
+
+        $this->actingAs($suseno)->get(route('teacher.subjects.index'))
+            ->assertViewHas('subjects', fn ($subjects) => $subjects->getCollection()->flatMap->schedules->pluck('id')->all() === [$monday->id]);
+
+        $this->actingAs($suseno)->get(route('teacher.subjects.show', $subject))
+            ->assertViewHas('schedules', fn ($schedules) => $schedules->pluck('id')->all() === [$monday->id]);
+    }
+
+    public function test_legacy_session_without_teacher_still_shows_for_assigned_teacher(): void
+    {
+        $teacher = $this->makeTeacher();
+        $class = $this->makeClass();
+        $subject = $this->makeSubject('Jaringan', 'JRG');
+        $this->assignTeacher($teacher, $class, $subject);
+        $schedule = $this->makeSchedule($subject, $class);
+
+        $this->assertNull($schedule->fresh()->teacher_id);
+        $this->actingAs($teacher)->get(route('teacher.dashboard'))
+            ->assertViewHas('schedules', fn ($schedules) => $schedules->pluck('id')->all() === [$schedule->id]);
+    }
 }
