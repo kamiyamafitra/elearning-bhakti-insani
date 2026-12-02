@@ -260,4 +260,29 @@ class PromotionTest extends TestCase
             'is_active' => true,
         ]);
     }
+
+    public function test_promotion_keeps_each_sessions_teacher(): void
+    {
+        $eleventh = $this->makeLevelClass('XI PPLG 1', 'XI', $this->currentYear);
+        $subject = $this->makeSubject('Produktif PPLG', 'PPLG');
+        $suseno = $this->makeTeacher('Suseno Khaidir');
+        $murfid = $this->makeTeacher('Murfid Isra', '999');
+        $this->assignTeacher($suseno, $eleventh, $subject);
+        $this->assignTeacher($murfid, $eleventh, $subject);
+        $this->makeSchedule($subject, $eleventh, 1)->update(['teacher_id' => $suseno->id]);
+        $this->makeSchedule($subject, $eleventh, 5)->update(['teacher_id' => $murfid->id]);
+        $this->makeStudent($eleventh, 'Eka', '23001');
+
+        $this->actingAs($this->admin())->post(route('admin.promotions.store'), [
+            'source_academic_year_id' => $this->currentYear->id,
+        ])->assertSessionHasNoErrors();
+
+        $copy = AcademicYear::where('name', '2026/2027')->firstOrFail()->classes()->where('name', 'XI PPLG 1')->firstOrFail();
+
+        $this->assertSame(
+            [1 => $suseno->id, 5 => $murfid->id],
+            $copy->schedules()->orderBy('day_of_week')->pluck('teacher_id', 'day_of_week')->map(fn ($id) => (int) $id)->all(),
+        );
+        $this->assertSame(2, $copy->teachingAssignments()->count());
+    }
 }

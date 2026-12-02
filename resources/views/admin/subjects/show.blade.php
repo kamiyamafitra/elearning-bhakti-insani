@@ -83,7 +83,7 @@
                                 <td class="ps-3">{{ $schedule->class?->name ?? '-' }}</td>
                                 <td>{{ $schedule->day_label }}</td>
                                 <td>{{ $schedule->time_range }}</td>
-                                <td>{{ $assignmentsByClass->get($schedule->class_id)?->teacher?->name ?? 'Belum ada guru' }}</td>
+                                <td>{{ $schedule->teacher?->name ?? $assignmentsByClass->get($schedule->class_id)?->teacher?->name ?? 'Belum ada guru' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

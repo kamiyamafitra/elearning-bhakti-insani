@@ -109,6 +109,7 @@ class SubjectController extends Controller
             'teachingAssignments.class',
             'teachingAssignments.academicYear',
             'schedules.class',
+            'schedules.teacher',
         ]);
 
         return view('admin.subjects.show', compact('subject'));

@@ -218,6 +218,38 @@ class SubjectControllerTest extends TestCase
         $response->assertSee('Mata pelajaran kimia.');
     }
 
+    public function test_show_page_lists_each_sessions_own_teacher(): void
+    {
+        $subject = Subject::create(['code' => 'PPLG', 'name' => 'Produktif PPLG', 'description' => null]);
+        $class = $this->makeClass('X PPLG 1');
+        $suseno = $this->makeTeacher('Suseno Khaidir');
+        $murfid = $this->makeTeacher('Murfid Isra');
+        $this->createSchedule($subject, $class, 1, '08:10', '10:10', $suseno->id);
+        $this->createSchedule($subject, $class, 5, '08:10', '09:30', $murfid->id);
+        foreach ([$suseno, $murfid] as $teacher) {
+            TeachingAssignment::create(['academic_year_id' => $class->academic_year_id, 'teacher_id' => $teacher->id, 'class_id' => $class->id, 'subject_id' => $subject->id]);
+        }
+
+        $this->actingAs($this->admin())->get(route('admin.subjects.show', $subject))
+            ->assertOk()
+            ->assertSeeInOrder(['Senin', '08:10', 'Suseno Khaidir', 'Jumat', '08:10', 'Murfid Isra']);
+    }
+
+    public function test_show_page_falls_back_to_assignment_for_legacy_sessions(): void
+    {
+        $subject = Subject::create(['code' => 'MTK', 'name' => 'Matematika', 'description' => null]);
+        $assignedClass = $this->makeClass('X TKJ 1');
+        $emptyClass = $this->makeClass('X TKJ 2');
+        $teacher = $this->makeTeacher('Budi Santoso');
+        $this->createSchedule($subject, $assignedClass, 1, '07:30', '09:00');
+        $this->createSchedule($subject, $emptyClass, 2, '07:30', '09:00');
+        TeachingAssignment::create(['academic_year_id' => $assignedClass->academic_year_id, 'teacher_id' => $teacher->id, 'class_id' => $assignedClass->id, 'subject_id' => $subject->id]);
+
+        $this->actingAs($this->admin())->get(route('admin.subjects.show', $subject))
+            ->assertOk()
+            ->assertSeeInOrder(['X TKJ 1', 'Senin', 'Budi Santoso', 'X TKJ 2', 'Selasa', 'Belum ada guru']);
+    }
+
     public function test_edit_page_displays_the_requested_subject(): void
     {
         $subject = Subject::create([

@@ -222,7 +222,7 @@ class PromotionController extends Controller
 
         if (! $target->schedules()->exists()) {
             foreach ($source->schedules as $schedule) {
-                $target->schedules()->create($schedule->only(['subject_id', 'day_of_week', 'start_time', 'end_time']));
+                $target->schedules()->create($schedule->only(['subject_id', 'teacher_id', 'day_of_week', 'start_time', 'end_time']));
             }
         }
     }
