@@ -14,7 +14,7 @@
             'day_of_week' => $schedule->day_of_week,
             'start_time' => \App\Models\ClassSchedule::formatTime($schedule->start_time),
             'end_time' => \App\Models\ClassSchedule::formatTime($schedule->end_time),
-            'teacher_id' => $assignmentTeachers[$schedule->class_id] ?? null,
+            'teacher_id' => $schedule->teacher_id ?? ($assignmentTeachers[$schedule->class_id] ?? null),
         ])->all()
         : [];
 

@@ -141,7 +141,15 @@ class SubjectController extends Controller
             ]);
 
             $this->syncSchedules($subject, $schedules);
-            $this->syncTeachingAssignments($subject, $schedules, $previousClassIds);
+            $removedPairs = $this->syncTeachingAssignments($subject, $schedules, $previousClassIds);
+
+            foreach ($removedPairs as $pair) {
+                $remaining = $subject->teachingAssignments()->where('class_id', $pair['class_id'])->pluck('teacher_id');
+
+                if ($remaining->count() === 1) {
+                    $this->handOverCoursework($subject, $pair['class_id'], $pair['teacher_id'], (int) $remaining->first());
+                }
+            }
         });
 
         return redirect()->route('admin.subjects.index')->with('success', 'Mata pelajaran berhasil diperbarui.');
@@ -232,28 +240,15 @@ class SubjectController extends Controller
 
         $validator->after(function ($validator) use ($schedules, $subject): void {
             $submitted = [];
-            $teachersByClass = [];
 
             foreach ($schedules as $index => $schedule) {
                 $classId = $schedule['class_id'];
                 $dayOfWeek = $schedule['day_of_week'];
                 $startTime = $schedule['start_time'];
                 $endTime = $schedule['end_time'];
-                $teacherId = $schedule['teacher_id'];
 
                 if (! is_numeric($classId) || ! is_numeric($dayOfWeek) || ! is_string($startTime) || ! is_string($endTime)) {
                     continue;
-                }
-
-                if ($teacherId !== null) {
-                    if (array_key_exists((int) $classId, $teachersByClass) && $teachersByClass[(int) $classId] !== $teacherId) {
-                        $validator->errors()->add(
-                            "schedules.{$index}.teacher_id",
-                            'Guru pengajar untuk kelas yang sama harus sama pada setiap sesi.',
-                        );
-                    }
-
-                    $teachersByClass[(int) $classId] = $teacherId;
                 }
 
                 if (strtotime($endTime) <= strtotime($startTime)) {
@@ -304,6 +299,7 @@ class SubjectController extends Controller
         foreach ($schedules as $schedule) {
             $attributes = [
                 'class_id' => $schedule['class_id'],
+                'teacher_id' => $schedule['teacher_id'],
                 'day_of_week' => $schedule['day_of_week'],
                 'start_time' => $schedule['start_time'],
                 'end_time' => $schedule['end_time'],
@@ -320,76 +316,68 @@ class SubjectController extends Controller
     }
 
     /**
-     * Create, update, and remove teaching assignments based on the submitted schedule rows.
+     * Make the subject's teaching assignments match the teachers of its schedule rows.
      *
-     * Each class may have a single teacher for the subject, so the assignment is keyed
-     * by the class (and its academic year) rather than by an individual schedule row.
-     * Assignments for classes that were never part of this subject's schedule are left
+     * A class may have several teachers for one subject, one per session, so each distinct
+     * (class, teacher) pair among the rows gets one assignment. Pairs that disappear are
+     * deleted, never re-pointed at another teacher; the caller decides where their coursework
+     * goes. Assignments for classes that were never part of this subject's schedule are left
      * untouched, so externally managed data is preserved.
      *
      * @param  array<int, array{id: ?int, class_id: mixed, day_of_week: mixed, start_time: mixed, end_time: mixed, teacher_id: ?int}>  $schedules
      * @param  array<int, int|string>  $previousClassIds
+     * @return list<array{class_id: int, teacher_id: int}> the removed (class, teacher) pairs
      */
-    private function syncTeachingAssignments(Subject $subject, array $schedules, array $previousClassIds): void
+    private function syncTeachingAssignments(Subject $subject, array $schedules, array $previousClassIds): array
     {
-        $submittedClassIds = collect($schedules)
+        $wantedPairs = collect($schedules)
+            ->filter(fn (array $schedule): bool => is_numeric($schedule['class_id']) && $schedule['teacher_id'] !== null)
+            ->map(fn (array $schedule): array => ['class_id' => (int) $schedule['class_id'], 'teacher_id' => (int) $schedule['teacher_id']])
+            ->unique(fn (array $pair): string => $pair['class_id'].':'.$pair['teacher_id'])
+            ->values();
+
+        $managedClassIds = collect($schedules)
             ->pluck('class_id')
+            ->merge($previousClassIds)
             ->filter(fn ($classId): bool => is_numeric($classId))
             ->map(fn ($classId): int => (int) $classId)
             ->unique()
             ->values();
 
-        $teachersByClass = [];
-
-        foreach ($schedules as $schedule) {
-            if (! is_numeric($schedule['class_id']) || $schedule['teacher_id'] === null) {
-                continue;
-            }
-
-            $teachersByClass[(int) $schedule['class_id']] = (int) $schedule['teacher_id'];
-        }
-
-        $managedClassIds = $submittedClassIds
-            ->merge(collect($previousClassIds)->map(fn ($classId): int => (int) $classId))
-            ->unique()
-            ->values();
-
-        $subject->teachingAssignments()
-            ->whereIn('class_id', $managedClassIds)
-            ->whereNotIn('class_id', array_keys($teachersByClass))
-            ->delete();
-
-        if ($teachersByClass === []) {
-            return;
-        }
+        $wantedKeys = $wantedPairs->map(fn (array $pair): string => $pair['class_id'].':'.$pair['teacher_id']);
 
         $existingAssignments = $subject->teachingAssignments()
-            ->whereIn('class_id', array_keys($teachersByClass))
-            ->get()
-            ->keyBy('class_id');
+            ->whereIn('class_id', $managedClassIds)
+            ->get();
+
+        $removedPairs = [];
+
+        foreach ($existingAssignments as $assignment) {
+            if (! $wantedKeys->contains($assignment->class_id.':'.$assignment->teacher_id)) {
+                $removedPairs[] = ['class_id' => (int) $assignment->class_id, 'teacher_id' => (int) $assignment->teacher_id];
+                $assignment->delete();
+            }
+        }
+
+        $existingKeys = $existingAssignments->map(fn ($assignment): string => $assignment->class_id.':'.$assignment->teacher_id);
 
         $academicYearsByClass = Classes::query()
-            ->whereIn('id', array_keys($teachersByClass))
+            ->whereIn('id', $wantedPairs->pluck('class_id'))
             ->pluck('academic_year_id', 'id');
 
-        foreach ($teachersByClass as $classId => $teacherId) {
-            $assignment = $existingAssignments->get($classId);
-
-            if ($assignment !== null) {
-                if ((int) $assignment->teacher_id !== $teacherId) {
-                    $assignment->update(['teacher_id' => $teacherId]);
-                    $this->handOverCoursework($subject, $classId, $teacherId);
-                }
-
+        foreach ($wantedPairs as $pair) {
+            if ($existingKeys->contains($pair['class_id'].':'.$pair['teacher_id'])) {
                 continue;
             }
 
             $subject->teachingAssignments()->create([
-                'academic_year_id' => $academicYearsByClass->get($classId),
-                'teacher_id' => $teacherId,
-                'class_id' => $classId,
+                'academic_year_id' => $academicYearsByClass->get($pair['class_id']),
+                'teacher_id' => $pair['teacher_id'],
+                'class_id' => $pair['class_id'],
             ]);
         }
+
+        return $removedPairs;
     }
 
     /**
@@ -398,14 +386,14 @@ class SubjectController extends Controller
      * Otherwise neither the old teacher (no longer teaching) nor the new one (not the owner)
      * could open, edit or grade them.
      */
-    private function handOverCoursework(Subject $subject, int $classId, int $teacherId): void
+    private function handOverCoursework(Subject $subject, int $classId, int $fromTeacherId, int $toTeacherId): void
     {
         foreach ([LearningMaterial::class, Assignment::class, Quiz::class] as $model) {
             $model::query()
                 ->where('subject_id', $subject->id)
                 ->where('class_id', $classId)
-                ->where('teacher_id', '!=', $teacherId)
-                ->update(['teacher_id' => $teacherId]);
+                ->where('teacher_id', $fromTeacherId)
+                ->update(['teacher_id' => $toTeacherId]);
         }
     }
 

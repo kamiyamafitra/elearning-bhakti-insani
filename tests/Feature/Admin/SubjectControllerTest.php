@@ -1305,7 +1305,7 @@ class SubjectControllerTest extends TestCase
         $this->assertDatabaseCount('teaching_assignments', 0);
     }
 
-    public function test_store_rejects_different_teachers_for_the_same_class(): void
+    public function test_store_accepts_different_teachers_for_the_same_class(): void
     {
         $class = $this->makeClass('X TKJ 1');
         $firstTeacher = $this->makeTeacher('Budi Santoso');
@@ -1333,9 +1333,117 @@ class SubjectControllerTest extends TestCase
             ],
         ]);
 
-        $response->assertSessionHasErrors('schedules.1.teacher_id');
-        $this->assertDatabaseCount('subjects', 0);
-        $this->assertDatabaseCount('teaching_assignments', 0);
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('teaching_assignments', 2);
+        $this->assertDatabaseHas('teaching_assignments', ['class_id' => $class->id, 'teacher_id' => $firstTeacher->id]);
+        $this->assertDatabaseHas('teaching_assignments', ['class_id' => $class->id, 'teacher_id' => $secondTeacher->id]);
+        $this->assertDatabaseHas('class_schedules', ['day_of_week' => 1, 'teacher_id' => $firstTeacher->id]);
+        $this->assertDatabaseHas('class_schedules', ['day_of_week' => 3, 'teacher_id' => $secondTeacher->id]);
+    }
+
+    public function test_three_teachers_in_one_class_each_keep_their_sessions(): void
+    {
+        $class = $this->makeClass('X PPLG 1');
+        $teachers = [$this->makeTeacher('Suseno'), $this->makeTeacher('Murfid'), $this->makeTeacher('Imam')];
+
+        $this->actingAs($this->admin())->post(route('admin.subjects.store'), [
+            'code' => 'PPLG',
+            'name' => 'Produktif PPLG',
+            'description' => null,
+            'schedules' => [
+                ['class_id' => $class->id, 'day_of_week' => 1, 'start_time' => '08:10', 'end_time' => '10:10', 'teacher_id' => $teachers[0]->id],
+                ['class_id' => $class->id, 'day_of_week' => 1, 'start_time' => '10:40', 'end_time' => '12:00', 'teacher_id' => $teachers[1]->id],
+                ['class_id' => $class->id, 'day_of_week' => 5, 'start_time' => '08:10', 'end_time' => '09:30', 'teacher_id' => $teachers[2]->id],
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('teaching_assignments', 3);
+        $this->assertDatabaseHas('class_schedules', ['day_of_week' => 1, 'start_time' => '08:10', 'teacher_id' => $teachers[0]->id]);
+        $this->assertDatabaseHas('class_schedules', ['day_of_week' => 1, 'start_time' => '10:40', 'teacher_id' => $teachers[1]->id]);
+        $this->assertDatabaseHas('class_schedules', ['day_of_week' => 5, 'start_time' => '08:10', 'teacher_id' => $teachers[2]->id]);
+    }
+
+    public function test_same_teacher_in_two_classes_and_two_teachers_in_one_class(): void
+    {
+        $firstClass = $this->makeClass('X PPLG 1');
+        $secondClass = $this->makeClass('X TJKT 1');
+        $first = $this->makeTeacher('Suseno');
+        $second = $this->makeTeacher('Murfid');
+
+        $this->actingAs($this->admin())->post(route('admin.subjects.store'), [
+            'code' => 'KKA',
+            'name' => 'Koding',
+            'description' => null,
+            'schedules' => [
+                ['class_id' => $firstClass->id, 'day_of_week' => 1, 'start_time' => '07:30', 'end_time' => '08:50', 'teacher_id' => $first->id],
+                ['class_id' => $firstClass->id, 'day_of_week' => 2, 'start_time' => '07:30', 'end_time' => '08:50', 'teacher_id' => $first->id],
+                ['class_id' => $firstClass->id, 'day_of_week' => 3, 'start_time' => '07:30', 'end_time' => '08:50', 'teacher_id' => $second->id],
+                ['class_id' => $secondClass->id, 'day_of_week' => 1, 'start_time' => '07:30', 'end_time' => '08:50', 'teacher_id' => $first->id],
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('teaching_assignments', 3);
+        $this->assertDatabaseHas('teaching_assignments', ['class_id' => $firstClass->id, 'teacher_id' => $first->id]);
+        $this->assertDatabaseHas('teaching_assignments', ['class_id' => $firstClass->id, 'teacher_id' => $second->id]);
+        $this->assertDatabaseHas('teaching_assignments', ['class_id' => $secondClass->id, 'teacher_id' => $first->id]);
+    }
+
+    public function test_edit_page_prefills_each_rows_own_teacher(): void
+    {
+        $subject = Subject::create(['code' => 'PPLG', 'name' => 'Produktif PPLG', 'description' => null]);
+        $class = $this->makeClass('X PPLG 1');
+        $first = $this->makeTeacher('Suseno');
+        $second = $this->makeTeacher('Murfid');
+        $this->createSchedule($subject, $class, 1, '07:30', '09:00', $first->id);
+        $this->createSchedule($subject, $class, 5, '07:30', '09:00', $second->id);
+
+        $html = $this->actingAs($this->admin())->get(route('admin.subjects.edit', $subject))->assertOk()->getContent();
+
+        $this->assertRowTeacherSelected($html, 0, $first->id);
+        $this->assertRowTeacherSelected($html, 1, $second->id);
+    }
+
+    public function test_edit_page_prefills_legacy_session_from_assignment(): void
+    {
+        $subject = Subject::create(['code' => 'MTK', 'name' => 'Matematika', 'description' => null]);
+        $class = $this->makeClass('X TKJ 1');
+        $teacher = $this->makeTeacher('Budi Santoso');
+        $this->createSchedule($subject, $class, 1, '07:30', '09:00');
+        TeachingAssignment::create([
+            'academic_year_id' => $class->academic_year_id,
+            'teacher_id' => $teacher->id,
+            'class_id' => $class->id,
+            'subject_id' => $subject->id,
+        ]);
+
+        $html = $this->actingAs($this->admin())->get(route('admin.subjects.edit', $subject))->assertOk()->getContent();
+
+        $this->assertRowTeacherSelected($html, 0, $teacher->id);
+    }
+
+    public function test_edit_form_preserves_mixed_teachers_after_validation_error(): void
+    {
+        $subject = Subject::create(['code' => 'PPLG', 'name' => 'Produktif PPLG', 'description' => null]);
+        $class = $this->makeClass('X PPLG 1');
+        $first = $this->makeTeacher('Suseno');
+        $second = $this->makeTeacher('Murfid');
+
+        $this->actingAs($this->admin())
+            ->from(route('admin.subjects.edit', $subject))
+            ->put(route('admin.subjects.update', $subject), [
+                'code' => 'PPLG',
+                'name' => 'Produktif PPLG',
+                'description' => null,
+                'schedules' => [
+                    ['class_id' => $class->id, 'day_of_week' => 1, 'start_time' => '07:30', 'end_time' => '09:00', 'teacher_id' => $first->id],
+                    ['class_id' => $class->id, 'day_of_week' => 5, 'start_time' => '10:00', 'end_time' => '09:00', 'teacher_id' => $second->id],
+                ],
+            ])->assertSessionHasErrors('schedules.1.end_time');
+
+        $html = $this->actingAs($this->admin())->get(route('admin.subjects.edit', $subject))->getContent();
+
+        $this->assertRowTeacherSelected($html, 0, $first->id);
+        $this->assertRowTeacherSelected($html, 1, $second->id);
     }
 
     public function test_edit_form_preserves_the_selected_teacher_after_a_validation_error(): void
@@ -1423,9 +1531,11 @@ class SubjectControllerTest extends TestCase
         int $dayOfWeek,
         string $startTime,
         string $endTime,
+        ?int $teacherId = null,
     ): ClassSchedule {
         return $subject->schedules()->create([
             'class_id' => $class->id,
+            'teacher_id' => $teacherId,
             'day_of_week' => $dayOfWeek,
             'start_time' => $startTime,
             'end_time' => $endTime,
@@ -1439,6 +1549,16 @@ class SubjectControllerTest extends TestCase
             'role' => 'teacher',
             'is_active' => true,
         ]);
+    }
+
+    private function assertRowTeacherSelected(string $html, int $index, int $teacherId): void
+    {
+        $this->assertSame(1, preg_match(
+            '/name="schedules\\['.$index.'\\]\\[teacher_id\\]".*?<\\/select>/s',
+            $html,
+            $match,
+        ), "Teacher select for row {$index} not found.");
+        $this->assertMatchesRegularExpression('/value="'.$teacherId.'"\\s+selected/', $match[0]);
     }
 
     private function admin(): User
