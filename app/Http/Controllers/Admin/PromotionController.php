@@ -221,8 +221,20 @@ class PromotionController extends Controller
         }
 
         if (! $target->schedules()->exists()) {
+            $assignedPairs = $target->teachingAssignments()
+                ->get(['subject_id', 'teacher_id'])
+                ->map(fn ($assignment): string => $assignment->subject_id.':'.$assignment->teacher_id);
+
             foreach ($source->schedules as $schedule) {
-                $target->schedules()->create($schedule->only(['subject_id', 'teacher_id', 'day_of_week', 'start_time', 'end_time']));
+                $attributes = $schedule->only(['subject_id', 'teacher_id', 'day_of_week', 'start_time', 'end_time']);
+
+                // A session keeps its teacher only if that teacher also teaches the subject in the
+                // target class; otherwise they would see a lesson they cannot open.
+                if (! $assignedPairs->contains($schedule->subject_id.':'.$schedule->teacher_id)) {
+                    $attributes['teacher_id'] = null;
+                }
+
+                $target->schedules()->create($attributes);
             }
         }
     }

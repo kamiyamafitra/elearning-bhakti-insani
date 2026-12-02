@@ -512,4 +512,22 @@ class TeacherAreaTest extends TestCase
         $this->actingAs($teacher)->get(route('teacher.dashboard'))
             ->assertViewHas('schedules', fn ($schedules) => $schedules->pluck('id')->all() === [$schedule->id]);
     }
+
+    public function test_blank_session_in_shared_class_is_not_shown_to_co_teachers(): void
+    {
+        $suseno = $this->makeTeacher('Suseno Khaidir');
+        $murfid = $this->makeTeacher('Murfid Isra', '999');
+        $class = $this->makeClass('X PPLG 1');
+        $subject = $this->makeSubject('Produktif PPLG', 'PPLG');
+        $this->assignTeacher($suseno, $class, $subject);
+        $this->assignTeacher($murfid, $class, $subject);
+        $own = $this->makeSchedule($subject, $class, 1);
+        $own->update(['teacher_id' => $suseno->id]);
+        $this->makeSchedule($subject, $class, 3);
+
+        $this->actingAs($suseno)->get(route('teacher.dashboard'))
+            ->assertViewHas('schedules', fn ($schedules) => $schedules->pluck('id')->all() === [$own->id]);
+        $this->actingAs($murfid)->get(route('teacher.dashboard'))
+            ->assertViewHas('schedules', fn ($schedules) => $schedules->isEmpty());
+    }
 }

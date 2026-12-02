@@ -285,4 +285,26 @@ class PromotionTest extends TestCase
         );
         $this->assertSame(2, $copy->teachingAssignments()->count());
     }
+
+    public function test_promotion_does_not_copy_session_teachers_unassigned_in_target(): void
+    {
+        $eleventh = $this->makeLevelClass('XI PPLG 1', 'XI', $this->currentYear);
+        $subject = $this->makeSubject('Produktif PPLG', 'PPLG');
+        $suseno = $this->makeTeacher('Suseno Khaidir');
+        $murfid = $this->makeTeacher('Murfid Isra', '999');
+        $this->assignTeacher($suseno, $eleventh, $subject);
+        $this->makeSchedule($subject, $eleventh, 1)->update(['teacher_id' => $suseno->id]);
+        $this->makeStudent($eleventh, 'Eka', '23001');
+
+        $targetYear = AcademicYear::create(['name' => '2026/2027', 'start_date' => '2026-07-13', 'end_date' => '2027-06-30', 'is_active' => false]);
+        $target = $this->makeLevelClass('XI PPLG 1', 'XI', $targetYear);
+        $this->assignTeacher($murfid, $target, $subject);
+
+        $this->actingAs($this->admin())->post(route('admin.promotions.store'), [
+            'source_academic_year_id' => $this->currentYear->id,
+        ])->assertSessionHasNoErrors();
+
+        $copied = $target->schedules()->firstOrFail();
+        $this->assertNull($copied->teacher_id);
+    }
 }

@@ -1600,4 +1600,24 @@ class SubjectControllerTest extends TestCase
             'is_active' => true,
         ]);
     }
+
+    public function test_blank_session_in_shared_class_is_not_given_a_teacher(): void
+    {
+        $subject = Subject::create(['code' => 'PPLG', 'name' => 'Produktif PPLG', 'description' => null]);
+        $class = $this->makeClass('X PPLG 1');
+        $suseno = $this->makeTeacher('Suseno Khaidir');
+        $murfid = $this->makeTeacher('Murfid Isra');
+        $this->createSchedule($subject, $class, 1, '07:30', '09:00', $suseno->id);
+        $this->createSchedule($subject, $class, 3, '07:30', '09:00');
+        foreach ([$suseno, $murfid] as $teacher) {
+            TeachingAssignment::create(['academic_year_id' => $class->academic_year_id, 'teacher_id' => $teacher->id, 'class_id' => $class->id, 'subject_id' => $subject->id]);
+        }
+
+        $html = $this->actingAs($this->admin())->get(route('admin.subjects.edit', $subject))->assertOk()->getContent();
+        $this->assertSame(1, preg_match('/name="schedules\[1\]\[teacher_id\]".*?<\/select>/s', $html, $match));
+        $this->assertDoesNotMatchRegularExpression('/value="\d+"\s+selected/', $match[0]);
+
+        $this->actingAs($this->admin())->get(route('admin.subjects.show', $subject))
+            ->assertSeeInOrder(['Senin', 'Suseno Khaidir', 'Rabu', 'Belum ada guru']);
+    }
 }

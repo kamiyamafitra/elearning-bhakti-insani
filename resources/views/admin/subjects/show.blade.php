@@ -12,7 +12,10 @@
         ->unique()
         ->values();
 
-    $assignmentsByClass = $subject->teachingAssignments->keyBy('class_id');
+    $soleTeacherIds = $subject->soleTeacherIdsByClass();
+    $assignmentsByClass = $subject->teachingAssignments
+        ->filter(fn ($assignment) => ($soleTeacherIds[$assignment->class_id] ?? null) === (int) $assignment->teacher_id)
+        ->keyBy('class_id');
 @endphp
 
 <div class="d-flex justify-content-between align-items-center mb-4">

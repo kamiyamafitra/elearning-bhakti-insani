@@ -1,11 +1,5 @@
 @php
-    $assignmentTeachers = isset($subject)
-        ? $subject->teachingAssignments
-            ->sortBy('id')
-            ->keyBy('class_id')
-            ->map(fn ($assignment) => $assignment->teacher_id)
-            ->all()
-        : [];
+    $assignmentTeachers = isset($subject) ? $subject->soleTeacherIdsByClass() : [];
 
     $defaultScheduleRows = isset($subject)
         ? $subject->schedules->map(fn ($schedule) => [

@@ -79,7 +79,8 @@ class ClassSchedule extends Model
      *
      * A session with its own teacher belongs to that teacher alone, so co-teachers of a class
      * only see their own sessions. A session without one (saved before sessions stored their
-     * teacher) belongs to whoever is assigned the subject in that class.
+     * teacher) belongs to the class's teacher for the subject, but only while that teacher is
+     * the only one; with co-teachers it is nobody's until the admin picks a teacher.
      */
     public function scopeTaughtBy(Builder $query, int $teacherId): Builder
     {
@@ -96,7 +97,12 @@ class ClassSchedule extends Model
                     ->whereColumn('teaching_assignments.class_id', 'class_schedules.class_id')
                     ->whereColumn('teaching_assignments.subject_id', 'class_schedules.subject_id')
                     ->where('teaching_assignments.teacher_id', $teacherId)
-                    ->whereIn('teaching_assignments.academic_year_id', $activeYearIds))));
+                    ->whereIn('teaching_assignments.academic_year_id', $activeYearIds))
+                ->whereNotExists(fn ($query) => $query
+                    ->from('teaching_assignments')
+                    ->whereColumn('teaching_assignments.class_id', 'class_schedules.class_id')
+                    ->whereColumn('teaching_assignments.subject_id', 'class_schedules.subject_id')
+                    ->where('teaching_assignments.teacher_id', '!=', $teacherId))));
     }
 
     public static function formatTime(?string $time): string

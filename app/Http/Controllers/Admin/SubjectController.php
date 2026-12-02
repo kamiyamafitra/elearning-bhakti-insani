@@ -392,13 +392,13 @@ class SubjectController extends Controller
      */
     private function previousSessionTeachers(Subject $subject): array
     {
-        $assignedTeachers = $subject->teachingAssignments()->orderBy('id')->get()->keyBy('class_id');
+        $soleTeacherIds = $subject->soleTeacherIdsByClass();
 
         return $subject->schedules()
             ->get(['id', 'class_id', 'teacher_id'])
             ->mapWithKeys(fn (ClassSchedule $schedule): array => [$schedule->id => [
                 'class_id' => (int) $schedule->class_id,
-                'teacher_id' => $schedule->teacher_id ?? $assignedTeachers->get($schedule->class_id)?->teacher_id,
+                'teacher_id' => $schedule->teacher_id ?? ($soleTeacherIds[$schedule->class_id] ?? null),
             ]])
             ->all();
     }

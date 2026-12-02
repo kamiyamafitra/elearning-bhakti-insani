@@ -28,6 +28,23 @@ class Subject extends Model
         return $this->hasMany(ClassSchedule::class);
     }
 
+    /**
+     * The teacher of each class that has exactly one teacher for this subject, keyed by class id.
+     *
+     * A session without its own teacher can only be attributed to the class's teacher when
+     * there is a single one; with co-teachers it belongs to nobody until the admin picks one.
+     *
+     * @return array<int, int>
+     */
+    public function soleTeacherIdsByClass(): array
+    {
+        return $this->teachingAssignments
+            ->groupBy('class_id')
+            ->filter(fn ($assignments): bool => $assignments->count() === 1)
+            ->map(fn ($assignments): int => (int) $assignments->first()->teacher_id)
+            ->all();
+    }
+
     public function learningMaterials(): HasMany
     {
         return $this->hasMany(LearningMaterial::class);
