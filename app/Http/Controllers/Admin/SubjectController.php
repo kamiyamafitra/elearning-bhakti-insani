@@ -132,8 +132,9 @@ class SubjectController extends Controller
         [$validated, $schedules] = $this->validateSubject($request, $subject);
 
         $previousClassIds = $subject->schedules()->pluck('class_id')->unique()->all();
+        $previousSessions = $this->previousSessionTeachers($subject);
 
-        DB::transaction(function () use ($subject, $validated, $schedules, $previousClassIds): void {
+        DB::transaction(function () use ($subject, $validated, $schedules, $previousClassIds, $previousSessions): void {
             $subject->update([
                 'code' => $validated['code'],
                 'name' => $validated['name'],
@@ -144,10 +145,10 @@ class SubjectController extends Controller
             $removedPairs = $this->syncTeachingAssignments($subject, $schedules, $previousClassIds);
 
             foreach ($removedPairs as $pair) {
-                $remaining = $subject->teachingAssignments()->where('class_id', $pair['class_id'])->pluck('teacher_id');
+                $successorId = $this->successorFor($pair['class_id'], $pair['teacher_id'], $schedules, $previousSessions);
 
-                if ($remaining->count() === 1) {
-                    $this->handOverCoursework($subject, $pair['class_id'], $pair['teacher_id'], (int) $remaining->first());
+                if ($successorId !== null) {
+                    $this->handOverCoursework($subject, $pair['class_id'], $pair['teacher_id'], $successorId);
                 }
             }
         });
@@ -381,10 +382,73 @@ class SubjectController extends Controller
     }
 
     /**
-     * A class has one teacher per subject and teachers may only manage coursework they own,
-     * so when the class gets a new teacher, its materials, assignments and quizzes move with it.
-     * Otherwise neither the old teacher (no longer teaching) nor the new one (not the owner)
-     * could open, edit or grade them.
+     * Each existing session's teacher before the update, keyed by session id.
+     *
+     * Sessions saved before sessions stored their own teacher fall back to the class's
+     * assignment for this subject, which was the only teacher it could have had.
+     *
+     * @return array<int, array{class_id: int, teacher_id: ?int}>
+     */
+    private function previousSessionTeachers(Subject $subject): array
+    {
+        $assignedTeachers = $subject->teachingAssignments()->orderBy('id')->get()->keyBy('class_id');
+
+        return $subject->schedules()
+            ->get(['id', 'class_id', 'teacher_id'])
+            ->mapWithKeys(fn (ClassSchedule $schedule): array => [$schedule->id => [
+                'class_id' => (int) $schedule->class_id,
+                'teacher_id' => $schedule->teacher_id ?? $assignedTeachers->get($schedule->class_id)?->teacher_id,
+            ]])
+            ->all();
+    }
+
+    /**
+     * Who takes over a removed teacher's coursework in a class.
+     *
+     * First choice is whoever now holds most of that teacher's former sessions; failing that,
+     * the remaining teacher with the most sessions in the class. Ties go to the lowest teacher id.
+     * Null when the class has no teacher left, so the coursework stays where it is.
+     *
+     * @param  array<int, array{id: ?int, class_id: mixed, day_of_week: mixed, start_time: mixed, end_time: mixed, teacher_id: ?int}>  $schedules
+     * @param  array<int, array{class_id: int, teacher_id: ?int}>  $previousSessions
+     */
+    private function successorFor(int $classId, int $removedTeacherId, array $schedules, array $previousSessions): ?int
+    {
+        $rowsInClass = collect($schedules)->filter(fn (array $schedule): bool => is_numeric($schedule['class_id'])
+            && (int) $schedule['class_id'] === $classId
+            && $schedule['teacher_id'] !== null
+            && $schedule['teacher_id'] !== $removedTeacherId);
+
+        $formerSessionIds = collect($previousSessions)
+            ->filter(fn (array $session): bool => $session['class_id'] === $classId && (int) $session['teacher_id'] === $removedTeacherId)
+            ->keys();
+
+        $takeovers = $rowsInClass->filter(fn (array $schedule): bool => $schedule['id'] !== null && $formerSessionIds->contains($schedule['id']));
+
+        return $this->teacherWithMostRows($takeovers) ?? $this->teacherWithMostRows($rowsInClass);
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, array{teacher_id: ?int}>  $rows
+     */
+    private function teacherWithMostRows(\Illuminate\Support\Collection $rows): ?int
+    {
+        if ($rows->isEmpty()) {
+            return null;
+        }
+
+        return $rows->countBy('teacher_id')
+            ->sortKeys()
+            ->sortDesc()
+            ->keys()
+            ->map(fn ($teacherId): int => (int) $teacherId)
+            ->first();
+    }
+
+    /**
+     * Teachers may only manage coursework they own, so when a teacher leaves a class their
+     * materials, assignments and quizzes for this subject move to their successor. Otherwise
+     * nobody still teaching the class could open, edit or grade them.
      */
     private function handOverCoursework(Subject $subject, int $classId, int $fromTeacherId, int $toTeacherId): void
     {
