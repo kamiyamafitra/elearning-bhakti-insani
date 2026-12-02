@@ -27,6 +27,7 @@ class ClassSchedule extends Model
     protected $fillable = [
         'subject_id',
         'class_id',
+        'teacher_id',
         'day_of_week',
         'start_time',
         'end_time',
@@ -47,6 +48,11 @@ class ClassSchedule extends Model
     public function class(): BelongsTo
     {
         return $this->belongsTo(Classes::class, 'class_id');
+    }
+
+    public function teacher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'teacher_id');
     }
 
     protected function dayLabel(): Attribute
