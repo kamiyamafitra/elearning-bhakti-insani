@@ -28,3 +28,9 @@ Thumbs.db
 .env.local
 /.claude/
 /Claude outputs/
+
+# Instagram promo reel (lives on feat/instagram-reel, local working files only here)
+/promo-reel/
+
+# Design notes, plans and the UI checklist (local only)
+/docs/

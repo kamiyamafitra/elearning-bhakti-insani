@@ -59,6 +59,14 @@ class SubjectController extends Controller
                     )
                     ->with(['teacher:id,name', 'class:id,name']),
             ])
+            // What waits for the student in each subject, shown on its card.
+            ->withCount([
+                'learningMaterials as materials_count' => fn ($query) => $query->published()->where('class_id', $classId),
+                'assignments as pending_assignments_count' => fn ($query) => $query
+                    ->published()
+                    ->where('class_id', $classId)
+                    ->whereDoesntHave('submissions', fn ($query) => $query->where('student_id', $user->id)),
+            ])
             ->paginate(9)
             ->withQueryString();
 
@@ -107,6 +115,11 @@ class SubjectController extends Controller
             ->orderBy('due_at')
             ->get();
 
+        // Tasks the student still has to hand in, shown above the tabs so they are never hidden behind one.
+        $pendingAssignments = $lmsAssignments
+            ->filter(fn (Assignment $assignment) => $assignment->submissions->isEmpty())
+            ->values();
+
         $tab = in_array($request->query('tab'), ['materials', 'assignments'], true)
             ? $request->query('tab')
             : 'materials';
@@ -117,6 +130,7 @@ class SubjectController extends Controller
             'subject' => $subject,
             'learningMaterials' => $learningMaterials,
             'lmsAssignments' => $lmsAssignments,
+            'pendingAssignments' => $pendingAssignments,
             'tab' => $tab,
         ]);
     }

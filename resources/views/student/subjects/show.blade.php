@@ -2,7 +2,7 @@
 
 @section('title', 'Detail Mata Pelajaran')
 @section('page-title', $subject->name)
-@section('page-description', 'Informasi mata pelajaran, guru pengampu, materi, dan tugas kelas Anda.')
+@section('page-description', 'Kelas '.($classroom?->name ?? '-').' · Kode '.$subject->code)
 
 @section('content')
 @php
@@ -15,78 +15,79 @@
     </a>
 </div>
 
-<div class="row g-3">
-    <div class="col-lg-5">
-        <div class="card card-dashboard h-100">
-            <div class="card-body d-flex flex-column">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <span class="stat-icon">
-                        <i class="bi bi-journal-bookmark fs-4" aria-hidden="true"></i>
-                    </span>
+<div class="card card-dashboard">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div class="subject-summary">
+                <div class="subject-card__line">
+                    <i class="bi bi-person-circle" aria-hidden="true"></i>
                     <div>
-                        <h2 class="h5 mb-1 text-break">{{ $subject->name }}</h2>
-                        <span class="badge text-bg-light">{{ $subject->code }}</span>
+                        <div class="text-muted small">Guru Pengampu</div>
+                        <div class="fw-semibold text-break">{{ $teachers->isNotEmpty() ? $teachers->implode(', ') : 'Belum ditentukan' }}</div>
                     </div>
                 </div>
-
-                <div class="mb-3">
-                    <div class="text-muted small">Deskripsi</div>
-                    <div>{{ $subject->description ?: 'Belum ada deskripsi mata pelajaran.' }}</div>
-                </div>
-                <div class="mb-3">
-                    <div class="text-muted small">Guru Pengampu</div>
-                    <div class="fw-semibold text-break">{{ $teachers->isNotEmpty() ? $teachers->implode(', ') : 'Belum ditentukan' }}</div>
-                </div>
-                <div class="mb-3">
-                    <div class="text-muted small">Kelas Anda</div>
-                    <div class="fw-semibold text-break">{{ $classroom?->name ?? '-' }}</div>
-                </div>
-                <div class="mt-auto">
-                    <a href="{{ route('student.quizzes.index') }}" class="btn btn-outline-primary w-100">
-                        <i class="bi bi-patch-question me-1" aria-hidden="true"></i> Lihat Kuis
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-7">
-        <div class="card card-dashboard h-100">
-            <div class="card-header bg-white border-0">
-                <h5 class="mb-0">Jadwal Mata Pelajaran</h5>
-            </div>
-            <div class="card-body">
-                @if ($subject->schedules->isEmpty())
-                    <div class="text-center text-muted py-4">
-                        <i class="bi bi-calendar-x fs-1" aria-hidden="true"></i>
-                        <p class="mt-2 mb-0">Belum ada jadwal untuk mata pelajaran ini.</p>
-                    </div>
-                @else
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Hari</th>
-                                    <th>Waktu</th>
-                                    <th>Kelas</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                <div class="subject-card__line">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    <div>
+                        <div class="text-muted small">Jadwal</div>
+                        @if ($subject->schedules->isEmpty())
+                            <div class="text-muted">Belum ada jadwal</div>
+                        @else
+                            <div class="subject-card__chips mt-1">
                                 @foreach ($subject->schedules as $schedule)
-                                    <tr>
-                                        <td>{{ \App\Models\ClassSchedule::DAYS[$schedule->day_of_week] ?? '-' }}</td>
-                                        <td>{{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}</td>
-                                        <td>{{ $classroom?->name ?? '-' }}</td>
-                                    </tr>
+                                    <span class="subject-chip">{{ \App\Models\ClassSchedule::DAYS[$schedule->day_of_week] ?? '-' }} &middot; {{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}</span>
                                 @endforeach
-                            </tbody>
-                        </table>
+                            </div>
+                        @endif
                     </div>
-                @endif
+                </div>
             </div>
+            <a href="{{ route('student.quizzes.index') }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-patch-question me-1" aria-hidden="true"></i> Lihat Kuis
+            </a>
         </div>
+        @if ($subject->description)
+            <p class="text-muted mb-0 mt-3 text-break">{{ $subject->description }}</p>
+        @endif
     </div>
 </div>
+
+@if ($pendingAssignments->isNotEmpty() && $tab === 'materials')
+    <div class="card card-dashboard mt-3">
+        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center gap-2">
+            <h5 class="mb-0">Tugas Belum Dikerjakan</h5>
+            <span class="badge text-bg-light">{{ $pendingAssignments->count() }} tugas</span>
+        </div>
+        <div class="card-body">
+            <div class="list-group list-group-flush">
+                @foreach ($pendingAssignments as $task)
+                    @php
+                        $due = $task->dueSummary();
+                        $dueBadge = match ($due['tone']) {
+                            'danger' => 'text-bg-danger',
+                            'warning' => 'text-bg-warning',
+                            default => 'text-bg-light',
+                        };
+                    @endphp
+                    <a href="{{ route('student.assignments.show', [$subject, $task]) }}" class="link-row">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div class="min-w-0">
+                                <div class="fw-semibold text-break">{{ $task->title }}</div>
+                                <div class="text-muted small">Skor maks. {{ $task->max_score }}</div>
+                            </div>
+                            <div class="text-end flex-shrink-0">
+                                <span class="badge {{ $dueBadge }}">{{ $due['text'] }}</span>
+                                @if ($task->due_at && $due['text'] !== $task->due_at->format('d-m-Y'))
+                                    <div class="text-muted small mt-1">{{ $task->due_at->format('d-m-Y H:i') }}</div>
+                                @endif
+                            </div>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </div>
+@endif
 
 <div class="mt-4 subject-tabs-anchor" id="materi">
     <span id="tugas" class="subject-tabs-anchor" aria-hidden="true"></span>
@@ -94,14 +95,14 @@
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'materials' ? 'active' : '' }}"
                href="{{ route('student.subjects.show', ['subject' => $subject, 'tab' => 'materials']) }}#materi">
-                <i class="bi bi-folder2-open me-1" aria-hidden="true"></i> Materi Pelajaran
+                <i class="bi bi-folder2-open me-1" aria-hidden="true"></i> Materi
                 <span class="badge text-bg-light ms-1">{{ $learningMaterials->count() }}</span>
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'assignments' ? 'active' : '' }}"
                href="{{ route('student.subjects.show', ['subject' => $subject, 'tab' => 'assignments']) }}#tugas">
-                <i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i> Tugas dan Pengumpulan
+                <i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i> Tugas
                 <span class="badge text-bg-light ms-1">{{ $lmsAssignments->count() }}</span>
             </a>
         </li>
@@ -122,36 +123,49 @@
                     </div>
                 @else
                     @foreach ($learningMaterials as $material)
-                        <div class="border rounded-3 p-3 mb-3 bg-white">
+                        @php($canPreview = $material->hasFile() && \App\Http\Controllers\Controller::previewTypeFor($material->file_path))
+                        <div class="material-row">
                             <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
                                 <div class="min-w-0">
-                                    <h6 class="mb-1 text-break">{{ $material->title }}</h6>
+                                    <h6 class="mb-1 text-break">
+                                        <a href="{{ route('student.materials.show', [$subject, $material]) }}" class="material-row__title">{{ $material->title }}</a>
+                                    </h6>
                                     <div class="text-muted small">
                                         {{ $material->teacher?->name ?? 'Guru' }}
                                         &middot;
-                                        Dipublikasikan {{ $material->published_at?->format('d-m-Y H:i') ?? '-' }}
+                                        {{ $material->published_at?->format('d-m-Y H:i') ?? '-' }}
                                     </div>
                                 </div>
-                                <span class="badge text-bg-success">Materi</span>
+                                <span class="badge text-bg-light">{{ $material->kindLabel() }}</span>
                             </div>
 
-                            <p class="mt-2 mb-2 text-break">{{ \Illuminate\Support\Str::limit($material->description, 220) }}</p>
+                            @if ($material->description)
+                                <p class="mt-2 mb-2 text-break">{{ \Illuminate\Support\Str::limit($material->description, 220) }}</p>
+                            @endif
 
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                <a href="{{ route('student.materials.show', [$subject, $material]) }}" class="btn btn-sm btn-primary">
-                                    <i class="bi bi-book me-1" aria-hidden="true"></i> Buka Materi
-                                </a>
-                                @if ($material->hasFile())
-                                    @include('files._preview-button', ['url' => route('student.materials.download', [$subject, $material]), 'path' => $material->file_path, 'name' => $material->file_original_name])
-                                    <a href="{{ route('student.materials.download', [$subject, $material]) }}" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-download me-1" aria-hidden="true"></i> Unduh Materi
+                            <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                                @if ($canPreview)
+                                    @include('files._preview-button', ['url' => route('student.materials.download', [$subject, $material]), 'path' => $material->file_path, 'name' => $material->file_original_name, 'class' => 'btn btn-sm btn-primary'])
+                                    <a href="{{ route('student.materials.download', [$subject, $material]) }}" class="btn btn-sm btn-outline-secondary" aria-label="Unduh {{ $material->file_original_name ?: $material->title }}" title="Unduh">
+                                        <i class="bi bi-download" aria-hidden="true"></i>
                                     </a>
-                                    <span class="text-muted small">{{ $material->readableFileSize() }}</span>
+                                @elseif ($material->hasFile())
+                                    <a href="{{ route('student.materials.download', [$subject, $material]) }}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-download me-1" aria-hidden="true"></i> Unduh
+                                    </a>
                                 @endif
                                 @if ($material->hasExternalUrl())
-                                    <a href="{{ $material->external_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
-                                        <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Sumber Eksternal
+                                    <a href="{{ $material->external_url }}" target="_blank" rel="noopener noreferrer" @class(['btn btn-sm', 'btn-primary' => ! $material->hasFile(), 'btn-outline-secondary' => $material->hasFile()])>
+                                        <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Buka Tautan
                                     </a>
+                                @endif
+                                @if (! $material->hasFile() && ! $material->hasExternalUrl())
+                                    <a href="{{ route('student.materials.show', [$subject, $material]) }}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-book me-1" aria-hidden="true"></i> Baca Materi
+                                    </a>
+                                @endif
+                                @if ($material->hasFile())
+                                    <span class="text-muted small">{{ $material->readableFileSize() }}</span>
                                 @endif
                             </div>
                         </div>

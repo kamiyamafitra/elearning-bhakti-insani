@@ -58,9 +58,7 @@
         </div>
         <div class="text-break" style="white-space: pre-line;">{{ $discussion->body }}</div>
         @if ($discussion->image_path)
-            <a href="{{ route("{$routePrefix}.image", $discussion) }}" target="_blank" rel="noopener">
-                <img src="{{ route("{$routePrefix}.image", $discussion) }}" alt="Gambar diskusi" class="rounded bg-light mt-3" style="width: 100%; max-width: 280px; aspect-ratio: 1 / 1; object-fit: contain;" loading="lazy">
-            </a>
+            <div class="mt-3">@include('images._zoomable', ['url' => route("{$routePrefix}.image", $discussion), 'alt' => 'Gambar diskusi', 'class' => 'rounded bg-light', 'style' => 'width: 100%; max-width: 280px; aspect-ratio: 1 / 1; object-fit: scale-down;'])</div>
         @endif
     </div>
 </div>

@@ -69,21 +69,7 @@
         <div class="row g-4">
             @foreach ($subjects as $subject)
                 <div class="col-12 col-md-6 col-xl-4">
-                    @component('subjects.partials.card', [
-                        'subject' => $subject,
-                        'schedules' => $subject->schedules,
-                        'assignments' => $subject->teachingAssignments,
-                        'classroom' => $classroom,
-                        'assignmentMode' => 'teacher',
-                        'assignmentsLabel' => 'Guru Pengajar',
-                        'emptyDescription' => 'Belum ada deskripsi mata pelajaran.',
-                        'actionUrl' => route('student.subjects.show', $subject),
-                        'actionLabel' => 'Buka Mata Pelajaran',
-                        'actionIcon' => 'bi-arrow-right-circle',
-                        'actionTitle' => 'Buka '.$subject->name,
-                        'singleAction' => true,
-                    ])
-                    @endcomponent
+                    @include('student.subjects._card', ['subject' => $subject])
                 </div>
             @endforeach
         </div>

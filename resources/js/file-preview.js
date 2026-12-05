@@ -33,6 +33,11 @@ export function initFilePreview() {
     }
 
     // Mozilla's PDF.js. Phones (Android Chrome) can't show PDFs on their own.
+    // Drawn pages take a lot of memory (iPhones give up at a few hundred MB and show blank pages), so
+    // only the pages near the screen are drawn, at most at 2x sharpness, and pages far away are cleared.
+    const MAX_DRAWN_PAGES = 6;
+    let stopPdf = null;
+
     async function renderPdf(url, id) {
         const [pdfjs, worker] = await Promise.all([
             import('pdfjs-dist'),
@@ -41,31 +46,79 @@ export function initFilePreview() {
         pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
 
         const pdf = await pdfjs.getDocument({ url: url, withCredentials: true }).promise;
-        const ratio = window.devicePixelRatio || 1;
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
         const available = body.clientWidth - 32;
+        const firstSize = (await pdf.getPage(1)).getViewport({ scale: 1 });
+
+        if (id !== renderId) {
+            pdf.destroy();
+            return;
+        }
+
+        const scaleFor = (viewport) => Math.min(available / viewport.width, 2);
+        const drawn = [];
+        let queue = Promise.resolve();
 
         body.replaceChildren();
 
-        for (let number = 1; number <= pdf.numPages; number++) {
-            const page = await pdf.getPage(number);
-
-            if (id !== renderId) {
-                return;
-            }
-
-            const scale = Math.min(available / page.getViewport({ scale: 1 }).width, 2);
-            const viewport = page.getViewport({ scale: scale * ratio });
+        // Every page gets its place straight away, so the scroll bar is right and nothing jumps.
+        const canvases = Array.from({ length: pdf.numPages }, function (_, index) {
             const canvas = document.createElement('canvas');
+            const scale = scaleFor(firstSize);
 
             canvas.className = 'file-preview__page';
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-            canvas.style.width = (viewport.width / ratio) + 'px';
-            canvas.setAttribute('aria-label', 'Halaman ' + number + ' dari ' + pdf.numPages);
+            canvas.dataset.page = index + 1;
+            canvas.width = 0;
+            canvas.height = 0;
+            canvas.style.width = Math.round(firstSize.width * scale) + 'px';
+            canvas.style.aspectRatio = firstSize.width + ' / ' + firstSize.height;
+            canvas.setAttribute('role', 'img');
+            canvas.setAttribute('aria-label', 'Halaman ' + (index + 1) + ' dari ' + pdf.numPages);
             body.append(canvas);
 
-            await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+            return canvas;
+        });
+
+        function draw(canvas) {
+            queue = queue.then(async function () {
+                if (id !== renderId || canvas.width > 0) {
+                    return;
+                }
+
+                const page = await pdf.getPage(Number(canvas.dataset.page));
+                const scale = scaleFor(page.getViewport({ scale: 1 }));
+                const viewport = page.getViewport({ scale: scale * ratio });
+
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                canvas.style.width = (viewport.width / ratio) + 'px';
+                canvas.style.aspectRatio = viewport.width + ' / ' + viewport.height;
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+                page.cleanup();
+
+                drawn.push(canvas);
+
+                // Free the page furthest from this one once too many are drawn.
+                while (drawn.length > MAX_DRAWN_PAGES) {
+                    const here = Number(canvas.dataset.page);
+                    drawn.sort(function (a, b) { return Math.abs(b.dataset.page - here) - Math.abs(a.dataset.page - here); });
+                    const far = drawn.shift();
+                    far.width = 0;
+                    far.height = 0;
+                }
+            }).catch(function () {});
         }
+
+        const observer = new IntersectionObserver(function (entries) {
+            entries.filter(function (entry) { return entry.isIntersecting; }).forEach(function (entry) { draw(entry.target); });
+        }, { root: body, rootMargin: '100% 0px' });
+
+        canvases.forEach(function (canvas) { observer.observe(canvas); });
+
+        stopPdf = function () {
+            observer.disconnect();
+            pdf.destroy();
+        };
     }
 
     async function renderText(url, id) {
@@ -238,6 +291,8 @@ export function initFilePreview() {
 
     modal.addEventListener('hidden.bs.modal', function () {
         renderId++;
+        stopPdf?.();
+        stopPdf = null;
         pending = null;
         body.replaceChildren();
     });

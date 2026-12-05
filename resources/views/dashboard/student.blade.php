@@ -1,24 +1,82 @@
 @extends('student.layouts.dashboard')
 
 @section('title', 'Dashboard Siswa')
-@section('page-title', 'Dashboard Siswa')
-@section('page-description', 'Selamat belajar, akses materi, tugas, dan progres Anda di sini.')
+@section('page-title', 'Halo, '.auth()->user()->name.'!')
+@section('page-description', $classroom ? 'Kelas '.$classroom->name.' · '.($classroom->academicYear?->name ?? 'Tahun ajaran aktif') : 'Kelas Anda belum ditetapkan. Hubungi administrator untuk melengkapi data.')
 
 @section('content')
-<div class="welcome-banner d-flex align-items-center justify-content-between flex-wrap gap-2">
-    <div>
-        <div class="welcome-banner__title">Halo, {{ auth()->user()->name }}!</div>
-        <div class="welcome-banner__meta">
-            @if ($classroom)
-                Kelas {{ $classroom->name }} &middot; {{ $classroom->academicYear?->name ?? 'Tahun ajaran aktif' }}
-            @else
-                Kelas Anda belum ditetapkan. Hubungi administrator untuk melengkapi data.
-            @endif
+<div class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <div class="card card-dashboard h-100">
+            <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center gap-2">
+                <h5 class="mb-0">Tugas Mendatang</h5>
+                @if ($pendingAssignments > 0)
+                    <span class="badge text-bg-light">{{ $pendingAssignments }} belum dikerjakan</span>
+                @endif
+            </div>
+            <div class="card-body">
+                @if ($upcomingTasks->isEmpty())
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-check2-circle fs-1" aria-hidden="true"></i>
+                        <p class="mt-2 mb-0">Tidak ada tugas yang menunggu. Semua sudah dikumpulkan.</p>
+                    </div>
+                @else
+                    <div class="list-group list-group-flush">
+                        @foreach ($upcomingTasks as $task)
+                            @php
+                                $due = $task->dueSummary();
+                                $dueBadge = match ($due['tone']) {
+                                    'danger' => 'text-bg-danger',
+                                    'warning' => 'text-bg-warning',
+                                    default => 'text-bg-light',
+                                };
+                            @endphp
+                            <a href="{{ route('student.assignments.show', [$task->subject_id, $task]) }}" class="link-row">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold text-break">{{ $task->title }}</div>
+                                        <div class="text-muted small text-break">{{ $task->subject?->name ?? '-' }}</div>
+                                    </div>
+                                    <div class="text-end flex-shrink-0">
+                                        <span class="badge {{ $dueBadge }}">{{ $due['text'] }}</span>
+                                        @if ($task->due_at && $due['text'] !== $task->due_at->format('d-m-Y'))
+                                            <div class="text-muted small mt-1">{{ $task->due_at->format('d-m-Y H:i') }}</div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
         </div>
     </div>
-    <a href="{{ route('student.subjects.index') }}" class="btn btn-light">
-        <i class="bi bi-journal-code me-1" aria-hidden="true"></i> Lihat Mapel Saya
-    </a>
+    <div class="col-lg-5">
+        <div class="card card-dashboard h-100">
+            <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Pengumuman Terbaru</h5>
+                <a href="{{ route('student.announcements.index') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+            </div>
+            <div class="card-body">
+                @if ($announcements->isEmpty())
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-megaphone fs-1" aria-hidden="true"></i>
+                        <p class="mt-2 mb-0">Belum ada pengumuman.</p>
+                    </div>
+                @else
+                    <div class="list-group list-group-flush">
+                        @foreach ($announcements as $announcement)
+                            <a href="{{ route('student.announcements.show', $announcement) }}" class="link-row">
+                                <div class="fw-semibold text-break">{{ $announcement->title }}</div>
+                                <div class="text-muted small">{{ \Illuminate\Support\Str::limit($announcement->content, 90) }}</div>
+                                <div class="text-muted small mt-1">{{ $announcement->published_at?->format('d-m-Y H:i') ?? $announcement->created_at?->format('d-m-Y H:i') }}</div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">
@@ -82,7 +140,7 @@
     <div class="col-lg-7">
         <div class="card card-dashboard h-100">
             <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Kursus Saya</h5>
+                <h5 class="mb-0">Mata Pelajaran Saya</h5>
                 <a href="{{ route('student.subjects.index') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
             </div>
             <div class="card-body">
@@ -127,57 +185,34 @@
     </div>
     <div class="col-lg-5">
         <div class="card card-dashboard h-100">
-            <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Pengumuman Terbaru</h5>
-                <a href="{{ route('student.announcements.index') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0">Informasi Siswa</h5>
             </div>
             <div class="card-body">
-                @if ($announcements->isEmpty())
-                    <div class="text-center text-muted py-4">
-                        <i class="bi bi-megaphone fs-1" aria-hidden="true"></i>
-                        <p class="mt-2 mb-0">Belum ada pengumuman.</p>
+                @if ($student)
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="text-muted small">Nama</div>
+                            <div class="fw-semibold text-break">{{ auth()->user()->name }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">Kelas</div>
+                            <div class="fw-semibold text-break">{{ $classroom?->name ?? '-' }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">NIS</div>
+                            <div class="fw-semibold">{{ $student->nis ?: '-' }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted small">NISN</div>
+                            <div class="fw-semibold">{{ $student->nisn ?: '-' }}</div>
+                        </div>
                     </div>
                 @else
-                    <div class="list-group list-group-flush">
-                        @foreach ($announcements as $announcement)
-                            <a href="{{ route('student.announcements.show', $announcement) }}" class="link-row">
-                                <div class="fw-semibold text-break">{{ $announcement->title }}</div>
-                                <div class="text-muted small">{{ \Illuminate\Support\Str::limit($announcement->content, 90) }}</div>
-                                <div class="text-muted small mt-1">{{ $announcement->published_at?->format('d-m-Y H:i') ?? $announcement->created_at?->format('d-m-Y H:i') }}</div>
-                            </a>
-                        @endforeach
-                    </div>
+                    <p class="text-muted mb-0">Data siswa belum lengkap. Hubungi administrator.</p>
                 @endif
             </div>
         </div>
     </div>
 </div>
-
-@if ($student)
-    <div class="card card-dashboard mt-3">
-        <div class="card-header bg-white border-0">
-            <h5 class="mb-0">Informasi Siswa</h5>
-        </div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-3">
-                    <div class="text-muted small">Nama</div>
-                    <div class="fw-semibold text-break">{{ auth()->user()->name }}</div>
-                </div>
-                <div class="col-md-3">
-                    <div class="text-muted small">NIS</div>
-                    <div class="fw-semibold">{{ $student->nis ?: '-' }}</div>
-                </div>
-                <div class="col-md-3">
-                    <div class="text-muted small">NISN</div>
-                    <div class="fw-semibold">{{ $student->nisn ?: '-' }}</div>
-                </div>
-                <div class="col-md-3">
-                    <div class="text-muted small">Kelas</div>
-                    <div class="fw-semibold text-break">{{ $classroom?->name ?? '-' }}</div>
-                </div>
-            </div>
-        </div>
-    </div>
-@endif
 @endsection

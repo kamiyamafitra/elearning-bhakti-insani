@@ -53,7 +53,7 @@
         </div>
     </section>
 
-    <form method="GET" action="{{ route('admin.classes.index') }}" class="directory-toolbar" role="search">
+    <form method="GET" action="{{ route('admin.classes.index') }}" class="directory-toolbar" role="search" data-auto-submit>
         <div class="directory-search">
             <i class="bi bi-search" aria-hidden="true"></i>
             <input
@@ -94,7 +94,7 @@
             </select>
         </div>
 
-        <button class="btn btn-primary directory-toolbar__button" type="submit">
+        <button class="btn btn-primary directory-toolbar__button" type="submit" data-auto-submit-button>
             <i class="bi bi-funnel me-1" aria-hidden="true"></i>
             Terapkan
         </button>

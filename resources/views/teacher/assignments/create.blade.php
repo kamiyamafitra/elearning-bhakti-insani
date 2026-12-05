@@ -11,13 +11,9 @@
     </a>
 </div>
 
-<div class="card card-dashboard">
-    <div class="card-body">
-        @include('teacher.assignments._form', [
-            'action' => route('teacher.assignments.store', $subject),
-            'method' => 'POST',
-            'submitLabel' => 'Simpan Tugas',
-        ])
-    </div>
-</div>
+@include('teacher.assignments._form', [
+    'action' => route('teacher.assignments.store', $subject),
+    'method' => 'POST',
+    'submitLabel' => 'Simpan Tugas',
+])
 @endsection

@@ -282,4 +282,44 @@ class LmsManagementTest extends TestCase
 
         $this->assertDatabaseCount('learning_materials', 0);
     }
+
+    public function test_submission_list_puts_ungraded_work_first_and_can_be_filtered(): void
+    {
+        $teacher = $this->makeTeacher('Tatang Surtaman');
+        $class = $this->makeClass('10 PPLG');
+        $subject = $this->makeSubject('Bahasa Jepang', 'BJPN');
+        $this->assignTeacher($teacher, $class, $subject);
+        $assignment = $this->makeAssignment($subject, $class, $teacher);
+
+        $graded = $this->makeStudent($class, 'Ani Sudah Dinilai', '1001');
+        $pending = $this->makeStudent($class, 'Zaki Belum Dinilai', '1002');
+        $this->makeStudent($class, 'Budi Belum Kumpul', '1003');
+
+        $this->makeSubmission($assignment, $graded, ['score' => 90, 'graded_at' => now(), 'graded_by' => $teacher->id]);
+        $gradedLater = $this->makeSubmission($assignment, $pending);
+
+        $this->actingAs($teacher)
+            ->get(route('teacher.assignments.show', $assignment))
+            ->assertOk()
+            ->assertSeeInOrder(['Zaki Belum Dinilai', 'Beri Nilai', 'Ani Sudah Dinilai', 'Ubah Nilai', 'Budi Belum Kumpul']);
+
+        $this->actingAs($teacher)
+            ->get(route('teacher.assignments.show', ['assignment' => $assignment, 'status' => 'pending']))
+            ->assertOk()
+            ->assertSee('Zaki Belum Dinilai')
+            ->assertDontSee('Ani Sudah Dinilai')
+            ->assertDontSee('Budi Belum Kumpul')
+            ->assertSee('Tampilkan semua');
+
+        // An unknown filter shows everyone.
+        $this->actingAs($teacher)
+            ->get(route('teacher.assignments.show', ['assignment' => $assignment, 'status' => 'bogus']))
+            ->assertOk()
+            ->assertSee('Budi Belum Kumpul');
+
+        // Grading from a filtered list returns to that same list.
+        $this->actingAs($teacher)
+            ->put(route('teacher.submissions.grade', [$assignment, $gradedLater]), ['score' => 80, 'return_status' => 'pending'])
+            ->assertRedirect(route('teacher.assignments.show', ['assignment' => $assignment, 'status' => 'pending']));
+    }
 }

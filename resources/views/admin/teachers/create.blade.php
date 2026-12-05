@@ -46,11 +46,11 @@
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label" for="nip">NIP</label>
-                    <input type="text" id="nip" name="nip" class="form-control" value="{{ old('nip') }}">
+                    <input type="text" id="nip" name="nip" class="form-control" value="{{ old('nip') }}" inputmode="numeric">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="phone">No. Telepon</label>
-                    <input type="text" id="phone" name="phone" class="form-control" value="{{ old('phone') }}">
+                    <input type="tel" id="phone" name="phone" class="form-control" value="{{ old('phone') }}">
                 </div>
                 <div class="col-12">
                     <label class="form-label" for="address">Alamat</label>

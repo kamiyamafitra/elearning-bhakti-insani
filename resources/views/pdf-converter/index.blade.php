@@ -5,29 +5,41 @@
 @section('page-description', 'Ubah gambar menjadi file PDF.')
 
 @section('content')
-<div class="card card-dashboard">
-    <div class="card-body">
-        <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="pdfConverterForm"
-            data-image-extensions="{{ implode(',', $imageExtensions) }}"
-            data-max-files="{{ $maxFiles }}"
-            data-max-file-kilobytes="{{ $maxFileKilobytes }}">
-            @csrf
+<div class="row g-4 align-items-start form-layout">
+    <div class="col-xl-8">
+        <div class="card card-dashboard">
+            <div class="card-body">
+                <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="pdfConverterForm" data-submit-guard="off"
+                    data-image-extensions="{{ implode(',', $imageExtensions) }}"
+                    data-max-files="{{ $maxFiles }}"
+                    data-max-file-kilobytes="{{ $maxFileKilobytes }}">
+                    @csrf
 
-            <label class="form-label" for="files">Pilih Gambar</label>
-            <input type="file" id="files" name="files[]" class="form-control" accept="{{ collect($imageExtensions)->map(fn ($extension) => ".{$extension}")->implode(',') }}" multiple required>
-            <div class="form-text">
-                JPG, PNG, atau WEBP. Sampai {{ $maxFiles }} gambar digabung menjadi satu PDF, masing-masing maksimal {{ $maxFileKilobytes / 1024 }} MB.
+                    <label class="form-label" for="files">Pilih Gambar</label>
+                    <input type="file" id="files" name="files[]" class="form-control" accept="{{ collect($imageExtensions)->map(fn ($extension) => ".{$extension}")->implode(',') }}" multiple required data-max-kilobytes="{{ $maxFileKilobytes }}">
+                    <div class="form-text">
+                        JPG, PNG, atau WEBP. Sampai {{ $maxFiles }} gambar digabung menjadi satu PDF, masing-masing maksimal {{ $maxFileKilobytes / 1024 }} MB.
+                    </div>
+
+                    <div class="text-danger small mt-2 d-none" id="fileProblem" role="alert"></div>
+                    <ul class="list-unstyled small text-muted mt-3 mb-0" id="fileList"></ul>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary" id="convertButton">
+                            <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> <span id="convertLabel">Konversi ke PDF</span>
+                        </button>
+                    </div>
+                </form>
             </div>
-
-            <div class="text-danger small mt-2 d-none" id="fileProblem" role="alert"></div>
-            <ul class="list-unstyled small text-muted mt-3 mb-0" id="fileList"></ul>
-
-            <div class="mt-4">
-                <button type="submit" class="btn btn-primary" id="convertButton">
-                    <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> <span id="convertLabel">Konversi ke PDF</span>
-                </button>
-            </div>
-        </form>
+        </div>
+    </div>
+    <div class="col-xl-4 form-layout__aside">
+        @include('forms._tips', ['title' => 'Tips Konversi', 'tips' => [
+            'Setiap gambar menjadi satu halaman A4. Gambar mendatar diletakkan di halaman mendatar.',
+            'Urutan halaman mengikuti daftar gambar yang muncul setelah dipilih. Beri nama file berurutan (01, 02, 03, ...) agar urutannya tepat.',
+            'Foto dari kamera HP diputar otomatis sesuai posisi saat difoto.',
+            'File PDF diberi nama sesuai gambar pertama dan langsung diunduh. Gambar tidak disimpan di server.',
+        ]])
     </div>
 </div>
 @endsection

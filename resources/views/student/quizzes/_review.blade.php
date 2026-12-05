@@ -45,7 +45,7 @@
             <div class="fw-semibold text-break mb-2" style="white-space: pre-line;">{{ $item['question']->question }}</div>
 
             @if ($item['question']->image_path)
-                <img src="{{ route('student.quizzes.questions.image', [$quiz, $item['question']]) }}" alt="Gambar soal {{ $loop->iteration }}" class="img-fluid rounded mb-3" style="max-height: 320px;" loading="lazy">
+                <div class="mb-3">@include('images._zoomable', ['url' => route('student.quizzes.questions.image', [$quiz, $item['question']]), 'alt' => 'Gambar soal '.$loop->iteration, 'class' => 'rounded', 'size' => $item['question']->imageSize(), 'maxHeight' => 320])</div>
             @endif
 
             <ul class="list-unstyled mb-0">

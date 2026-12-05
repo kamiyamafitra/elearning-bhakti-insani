@@ -44,6 +44,7 @@ class DashboardController extends Controller
         $upcomingDeadlines = 0;
         $gradedAssignments = 0;
         $latestGrade = null;
+        $upcomingTasks = collect();
 
         if ($classId !== null) {
             $subjectIds = $subjects->pluck('id');
@@ -61,6 +62,14 @@ class DashboardController extends Controller
             $pendingAssignments = $assignmentQuery()
                 ->whereNotIn('id', $submittedAssignmentIds)
                 ->count();
+
+            // Unsubmitted work, most urgent first: overdue, then the nearest deadline.
+            $upcomingTasks = $assignmentQuery()
+                ->whereNotIn('id', $submittedAssignmentIds)
+                ->with('subject:id,name')
+                ->orderBy('due_at')
+                ->limit(5)
+                ->get();
 
             $upcomingDeadlines = $assignmentQuery()
                 ->whereBetween('due_at', [now(), now()->addDays(7)])
@@ -88,6 +97,7 @@ class DashboardController extends Controller
             'upcomingDeadlines' => $upcomingDeadlines,
             'gradedAssignments' => $gradedAssignments,
             'latestGrade' => $latestGrade,
+            'upcomingTasks' => $upcomingTasks,
             'announcements' => $announcements,
         ]);
     }

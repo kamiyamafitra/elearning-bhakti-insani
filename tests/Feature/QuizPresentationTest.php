@@ -257,7 +257,10 @@ class QuizPresentationTest extends TestCase
             ->assertSeeInOrder(['Soal 2</a>:', 'Ukuran gambar maksimal 2 MB.'], false);
 
         $this->assertSame(0, $quiz->questions()->count());
-        $this->assertSame(2, substr_count($response->getContent(), 'Ukuran gambar maksimal 2 MB.'));
+        // Shown twice: in the summary at the top and under the question. The hidden error data that app.js
+        // reads to place messages is not something the reader sees, so it is left out of the count.
+        $visible = preg_replace('#<script type="application/json" id="form-errors">.*?</script>#s', '', $response->getContent());
+        $this->assertSame(2, substr_count($visible, 'Ukuran gambar maksimal 2 MB.'));
     }
 
     public function test_too_many_questions_at_once_are_rejected(): void

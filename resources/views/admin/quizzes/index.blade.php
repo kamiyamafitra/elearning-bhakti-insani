@@ -19,7 +19,7 @@
         </div>
     </section>
 
-    <form method="GET" action="{{ route('admin.quizzes.index') }}" class="directory-toolbar">
+    <form method="GET" action="{{ route('admin.quizzes.index') }}" class="directory-toolbar" data-auto-submit>
         <div class="directory-filter">
             <label for="class_id" class="directory-filter__label">
                 <i class="bi bi-funnel" aria-hidden="true"></i>
@@ -32,7 +32,7 @@
                 @endforeach
             </select>
         </div>
-        <button class="btn btn-primary directory-toolbar__button" type="submit">Terapkan</button>
+        <button class="btn btn-primary directory-toolbar__button" type="submit" data-auto-submit-button>Terapkan</button>
     </form>
 
     <div class="directory-table-card">

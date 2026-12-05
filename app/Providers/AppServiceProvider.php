@@ -8,6 +8,7 @@ use App\Models\SchoolSetting;
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
@@ -29,6 +30,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The app is styled with Bootstrap, so every ->links() uses the Bootstrap pager
+        // (resources/views/vendor/pagination/bootstrap-5.blade.php, in Indonesian).
+        Paginator::useBootstrapFive();
+
         // On the live https site every generated link and redirect stays on https.
         if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');

@@ -14,12 +14,15 @@
     --ui-border-strong: #D3D7E6;
     --ui-text: #0F1222;
     --ui-text-secondary: #454A63;
-    --ui-muted: #6A6F88;
+    --ui-muted: #646982;
     --ui-primary: #4F46E5;
     --ui-primary-rgb: 79 70 229;
     --ui-primary-hover: #4338CA;
     --ui-primary-soft: #EEF0FF;
     --ui-primary-text: #3730A3;
+    /* Indigo for text and outlines on the page surface (links, outline buttons, badges). */
+    --ui-primary-fg: #4F46E5;
+    --ui-primary-fg-hover: #4338CA;
     --ui-primary-border: #C9CCFA;
     --ui-accent: #7C3AED;
     --ui-gradient: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
@@ -28,7 +31,7 @@
     --ui-success-soft: #ECFDF3;
     --ui-success-border: #BBF7D0;
     --ui-success-strong: #14532D;
-    --ui-success-solid: #16A34A;
+    --ui-success-solid: #15803D;
     --ui-danger: #B91C1C;
     --ui-danger-soft: #FEF2F2;
     --ui-danger-border: #FECACA;
@@ -62,20 +65,22 @@
     --ui-text: #E9EBF5;
     --ui-text-secondary: #B6BAD0;
     --ui-muted: #8C91AB;
-    --ui-primary: #6366F1;
-    --ui-primary-rgb: 99 102 241;
-    --ui-primary-hover: #7C7FF5;
+    --ui-primary: #5B5EEF;
+    --ui-primary-rgb: 91 94 239;
+    --ui-primary-hover: #5E61F0;
     --ui-primary-soft: #22244A;
     --ui-primary-text: #B4BCFD;
+    --ui-primary-fg: #818CF8;
+    --ui-primary-fg-hover: #A5B4FC;
     --ui-primary-border: #3A3E7C;
     --ui-accent: #8B5CF6;
-    --ui-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+    --ui-gradient: linear-gradient(135deg, #5B5EEF 0%, #8250F4 100%);
     --ui-gradient-soft: linear-gradient(135deg, #1D1F42 0%, #251C45 100%);
     --ui-success: #4ADE80;
     --ui-success-soft: #0F2A1D;
     --ui-success-border: #1E4C33;
     --ui-success-strong: #86EFAC;
-    --ui-success-solid: #16A34A;
+    --ui-success-solid: #15803D;
     --ui-danger: #F87171;
     --ui-danger-soft: #2D1518;
     --ui-danger-border: #5A242A;
@@ -189,8 +194,8 @@ p,
 /* Subject Management */
 .subjects-page {
     --subject-purple-900: var(--ui-primary-text);
-    --subject-purple-700: var(--ui-primary-hover);
-    --subject-purple-500: var(--ui-primary);
+    --subject-purple-700: var(--ui-primary-fg-hover);
+    --subject-purple-500: var(--ui-primary-fg);
     --subject-ink: var(--ui-text);
     --subject-muted: var(--ui-muted);
     --subject-border: var(--ui-border);
@@ -233,7 +238,7 @@ p,
     border-radius: 999px;
     background: var(--ui-danger-solid);
     color: #FFFFFF;
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
     font-weight: 700;
     line-height: 1.2;
     box-shadow: var(--ui-shadow);
@@ -347,7 +352,7 @@ p,
     gap: 0.35rem;
     margin: 0;
     color: var(--subject-muted);
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -422,7 +427,7 @@ p,
 }
 
 .subject-card__icon i {
-    color: var(--ui-primary);
+    color: var(--ui-primary-fg);
     font-size: 1.25rem;
 }
 
@@ -448,7 +453,7 @@ p,
     border-radius: 999px;
     background: var(--ui-surface);
     color: var(--subject-purple-700);
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
     font-weight: 700;
     letter-spacing: 0.03em;
 }
@@ -485,7 +490,7 @@ p,
     gap: 0.45rem;
     margin: 0;
     color: var(--subject-muted);
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
     font-weight: 500;
 }
 
@@ -522,7 +527,7 @@ p,
     gap: 0.4rem;
     margin-bottom: 0.35rem;
     color: var(--subject-purple-700);
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -548,16 +553,16 @@ p,
 }
 
 .subject-card__info--schedule .subject-card__label {
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
 }
 
 .subject-card__info--schedule .subject-card__label i {
-    color: var(--ui-primary);
+    color: var(--ui-primary-fg);
     font-size: 0.85rem;
 }
 
 .subject-card__info--schedule .subject-card__value {
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
     font-weight: 600;
 }
 
@@ -570,7 +575,7 @@ p,
     border-radius: 0.65rem;
     background: var(--ui-surface-muted);
     color: var(--subject-muted);
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
 }
 
 .subject-card__schedule-empty i {
@@ -604,13 +609,13 @@ p,
     align-items: center;
     gap: 0.4rem;
     color: var(--subject-ink);
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
     font-weight: 600;
     overflow-wrap: anywhere;
 }
 
 .subject-card__teacher-name i {
-    color: var(--ui-primary);
+    color: var(--ui-primary-fg);
     font-size: 0.95rem;
 }
 
@@ -622,7 +627,7 @@ p,
     border-radius: 999px;
     background: var(--ui-primary-soft);
     color: var(--subject-purple-700);
-    font-size: 0.6875rem;
+    font-size: 0.8572rem;
     font-weight: 700;
     letter-spacing: 0.02em;
 }
@@ -656,7 +661,7 @@ p,
     padding: 0.45rem 0.55rem;
     border: 1px solid transparent;
     border-radius: 0.625rem;
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
@@ -769,7 +774,7 @@ p,
 .subjects-pagination .page-link {
     border-color: var(--ui-border);
     border-radius: 0.5rem;
-    color: var(--ui-primary-hover);
+    color: var(--ui-primary-fg-hover);
 }
 
 .subjects-pagination .page-item.active .page-link {
@@ -810,13 +815,13 @@ p,
 }
 
 .schedule-editor__title i {
-    color: var(--ui-primary);
+    color: var(--ui-primary-fg);
 }
 
 .schedule-editor__description {
     margin: 0;
     color: var(--ui-muted);
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
 }
 
 .schedule-editor__add {
@@ -852,7 +857,7 @@ p,
 .schedule-row__field .form-label {
     margin-bottom: 0.25rem;
     color: var(--ui-muted);
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
     font-weight: 600;
 }
 
@@ -882,13 +887,15 @@ p,
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
 
+    /* Class, teacher and day get a full line each; start and end time sit side by side under them. */
     .schedule-row__field:first-of-type,
-    .schedule-row__field--teacher {
+    .schedule-row__field--teacher,
+    .schedule-row__field--day {
         grid-column: 1 / -1;
     }
 
     .schedule-row__remove {
-        grid-column: 2 / 3;
+        grid-column: 1 / -1;
         justify-self: end;
     }
 }
@@ -941,7 +948,7 @@ p,
 .admin-form .admin-form__section-title {
     margin-bottom: 0.875rem;
     color: var(--ui-muted);
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -968,8 +975,8 @@ p,
 /* Admin directory pages (students, teachers, classes) */
 .directory-page {
     --directory-purple-900: var(--ui-primary-text);
-    --directory-purple-700: var(--ui-primary-hover);
-    --directory-purple-500: var(--ui-primary);
+    --directory-purple-700: var(--ui-primary-fg-hover);
+    --directory-purple-500: var(--ui-primary-fg);
     --directory-ink: var(--ui-text);
     --directory-muted: var(--ui-muted);
     --directory-border: var(--ui-border);
@@ -1017,7 +1024,7 @@ p,
     border-radius: 999px;
     background: var(--ui-primary);
     color: #FFFFFF;
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
     font-weight: 700;
     line-height: 1.2;
     box-shadow: var(--ui-shadow);
@@ -1099,7 +1106,7 @@ p,
     display: block;
     margin-bottom: 0.1rem;
     color: var(--directory-muted);
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
     font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -1171,7 +1178,7 @@ p,
     gap: 0.35rem;
     margin: 0;
     color: var(--directory-muted);
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -1227,7 +1234,7 @@ p,
     background: var(--ui-surface-muted);
     color: var(--ui-primary-text);
     border-bottom: 1px solid var(--directory-border);
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-align: left;
@@ -1273,7 +1280,7 @@ p,
     border-radius: 50%;
     background: var(--ui-primary-soft);
     color: var(--ui-primary-text);
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
     font-weight: 700;
     letter-spacing: 0.02em;
 }
@@ -1298,7 +1305,7 @@ p,
 
 .directory-person__meta {
     color: var(--directory-muted);
-    font-size: 0.78rem;
+    font-size: 0.8572rem;
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
@@ -1311,8 +1318,8 @@ p,
     border: 1px solid var(--directory-border);
     border-radius: 999px;
     background: var(--ui-primary-soft);
-    color: var(--ui-primary-hover);
-    font-size: 0.72rem;
+    color: var(--ui-primary-fg-hover);
+    font-size: 0.8572rem;
     font-weight: 600;
     line-height: 1.3;
     /* Full major names ("XII Teknik Jaringan Komputer dan Telekomunikasi 2") wrap instead of widening the table. */
@@ -1374,7 +1381,7 @@ p,
 
 .directory-action--view {
     background: var(--ui-primary-soft);
-    color: var(--ui-primary-hover);
+    color: var(--ui-primary-fg-hover);
 }
 
 .directory-action--view:hover {
@@ -1457,7 +1464,7 @@ p,
 .directory-pagination .page-link {
     border-color: var(--directory-border);
     border-radius: 0.5rem;
-    color: var(--ui-primary-hover);
+    color: var(--ui-primary-fg-hover);
 }
 
 .directory-pagination .page-item.active .page-link {
@@ -1633,7 +1640,7 @@ p,
 }
 
 .auth-brand__text small {
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
     font-weight: 300;
     color: rgba(255, 255, 255, 0.78);
 }
@@ -1645,7 +1652,7 @@ p,
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.24);
     background: rgba(255, 255, 255, 0.12);
-    font-size: 0.72rem;
+    font-size: 0.8572rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1698,7 +1705,7 @@ p,
     padding-top: 1.25rem;
     border-top: 1px solid rgba(255, 255, 255, 0.18);
     color: rgba(255, 255, 255, 0.72);
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
 }
 
 .auth-main {
@@ -1727,7 +1734,7 @@ p,
     border-radius: 999px;
     background: var(--ui-primary-soft);
     color: var(--auth-primary-navy);
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
     font-weight: 600;
 }
 
@@ -1751,7 +1758,7 @@ p,
 }
 
 .auth-alert ul {
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
 }
 
 .auth-guidance {
@@ -1764,7 +1771,7 @@ p,
     border-radius: 0.75rem;
     background: var(--ui-primary-soft);
     color: var(--auth-muted);
-    font-size: 0.8rem;
+    font-size: 0.8572rem;
     line-height: 1.5;
 }
 
@@ -1776,7 +1783,7 @@ p,
 
 .auth-guidance strong {
     color: var(--auth-text);
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
     font-weight: 600;
 }
 
@@ -1844,7 +1851,7 @@ p,
 
 .auth-remember {
     margin-bottom: 1.25rem;
-    font-size: 0.8125rem;
+    font-size: 0.8572rem;
     color: var(--auth-muted);
 }
 
@@ -1871,14 +1878,14 @@ p,
     gap: 0.4rem;
     margin: 1.25rem 0 0;
     color: var(--auth-muted);
-    font-size: 0.78rem;
+    font-size: 0.8572rem;
     line-height: 1.5;
 }
 
 .auth-copyright {
     margin: 1.25rem 0 0;
     color: var(--auth-muted);
-    font-size: 0.78rem;
+    font-size: 0.8572rem;
     text-align: center;
 }
 
@@ -1939,7 +1946,7 @@ p,
     }
 
     .auth-aside__description {
-        font-size: 0.85rem;
+        font-size: 0.8572rem;
     }
 
     .auth-main {
@@ -1974,18 +1981,46 @@ p,
     --bs-body-bg: var(--ui-surface);
     --bs-border-color: var(--ui-border);
     --bs-secondary-color: var(--ui-muted);
-    --bs-link-color: var(--ui-primary);
+    --bs-link-color: var(--ui-primary-fg);
     --bs-link-color-rgb: 79, 70, 229;
-    --bs-link-hover-color: var(--ui-primary-hover);
+    --bs-link-hover-color: var(--ui-primary-fg-hover);
     --bs-link-hover-color-rgb: 67, 56, 202;
     --bs-primary-rgb: 79, 70, 229;
     --bs-border-radius: var(--ui-radius-sm);
     --bs-border-radius-lg: var(--ui-radius);
 }
 
+/* The top bar always stays on screen, and on phones so does the bottom bar. Anything the page scrolls
+   to by itself (a #section link, the first field with an error, keyboard focus) stops clear of both
+   instead of landing behind them, where a tap would hit the bar rather than the button. */
+html {
+    scroll-padding-top: 5rem;
+}
+
+@media (max-width: 991.98px) {
+    html:has(.app-bottom-nav) {
+        scroll-padding-bottom: calc(56px + env(safe-area-inset-bottom) + 0.75rem);
+    }
+}
+
+/* Long unbroken text (an email, a pasted link, a long ID) breaks onto the next line when it does not
+   fit, instead of running over the text or button next to it. Normal words still wrap at spaces.
+   Tables keep whole values and scroll sideways inside .table-responsive instead. */
 body {
     background: var(--ui-bg);
     color: var(--ui-text);
+    overflow-wrap: anywhere;
+}
+
+/* Bootstrap cards set their own weaker "break-word", which still lets a long word push
+   side-by-side items apart; cards follow the rule above instead. */
+.card {
+    overflow-wrap: anywhere;
+}
+
+table,
+.table {
+    overflow-wrap: normal;
 }
 
 .text-muted,
@@ -2084,7 +2119,7 @@ small,
 
 .app-brand__tagline {
     color: var(--ui-muted);
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
 }
 
 .app-sidebar__nav {
@@ -2098,7 +2133,7 @@ small,
 .app-sidebar .nav-section {
     margin: 1rem 0.75rem 0.35rem;
     color: var(--ui-muted);
-    font-size: 0.7rem;
+    font-size: 0.8572rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -2142,7 +2177,7 @@ small,
 }
 
 .app-sidebar .nav-link.active i {
-    color: var(--ui-primary);
+    color: var(--ui-primary-fg);
 }
 
 .app-sidebar .nav-link.disabled,
@@ -2224,7 +2259,7 @@ small,
     border-radius: 999px;
     background: var(--ui-primary-soft);
     color: var(--ui-primary-text);
-    font-size: 0.85rem;
+    font-size: 0.8572rem;
     font-weight: 700;
 }
 
@@ -2238,7 +2273,7 @@ small,
 .app-user-button__name {
     max-width: 100%;
     overflow: hidden;
-    font-size: 0.85rem;
+    font-size: 0.8572rem;
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2247,7 +2282,7 @@ small,
 .app-user-button__role,
 .app-user-button__chevron {
     color: var(--ui-muted);
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
 }
 
 .app-content {
@@ -2261,7 +2296,7 @@ small,
     padding: 1rem 1.5rem;
     border-top: 1px solid var(--ui-border);
     color: var(--ui-muted);
-    font-size: 0.8rem;
+    font-size: 0.8572rem;
     text-align: center;
 }
 
@@ -2386,7 +2421,7 @@ small,
     height: 40px;
     border-radius: var(--ui-radius-sm);
     background: var(--ui-primary-soft) !important;
-    color: var(--ui-primary) !important;
+    color: var(--ui-primary-fg) !important;
 }
 
 .directory-stat {
@@ -2412,7 +2447,7 @@ small,
     background: var(--ui-surface-muted);
     border-bottom: 1px solid var(--ui-border);
     color: var(--ui-muted);
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
     font-weight: 600;
     letter-spacing: 0.03em;
     text-transform: uppercase;
@@ -2463,7 +2498,7 @@ small,
 }
 
 .btn-outline-primary {
-    --bs-btn-color: var(--ui-primary);
+    --bs-btn-color: var(--ui-primary-fg);
     --bs-btn-border-color: var(--ui-border-strong);
     --bs-btn-hover-color: var(--ui-primary-text);
     --bs-btn-hover-bg: var(--ui-primary-soft);
@@ -2646,7 +2681,7 @@ small,
     border: 0;
     border-radius: var(--ui-radius-sm);
     background: var(--ui-primary-soft);
-    color: var(--ui-primary);
+    color: var(--ui-primary-fg);
 }
 
 .subject-card__title {
@@ -2716,7 +2751,7 @@ small,
 
 .link-row:hover::after,
 .link-row:focus-visible::after {
-    color: var(--ui-primary);
+    color: var(--ui-primary-fg);
     transform: translate(3px, -50%);
 }
 
@@ -2729,6 +2764,31 @@ small,
     outline-offset: -2px;
 }
 
+/* Stat tiles that filter a list (assignment submissions). Tap again to clear. */
+.stat-filter {
+    color: inherit;
+    text-decoration: none;
+}
+
+.stat-filter:hover {
+    color: inherit;
+}
+
+.stat-filter:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: 2px;
+}
+
+.stat-filter.is-attention .h4 {
+    color: var(--ui-primary-text);
+}
+
+.stat-filter.is-active {
+    border-color: var(--ui-primary) !important;
+    background: var(--ui-primary-soft);
+    box-shadow: 0 0 0 1px var(--ui-primary);
+}
+
 /* Announcement image: a small preview that opens the full picture when tapped. */
 .announcement-thumb {
     display: inline-flex;
@@ -2739,7 +2799,7 @@ small,
     background: none;
     border: 0;
     color: var(--ui-muted);
-    font-size: 0.78rem;
+    font-size: 0.8572rem;
     text-align: left;
     cursor: zoom-in;
 }
@@ -2761,7 +2821,7 @@ small,
 }
 
 .announcement-thumb:hover .announcement-thumb__hint {
-    color: var(--ui-primary);
+    color: var(--ui-primary-fg);
 }
 
 .announcement-full-image {
@@ -2856,7 +2916,7 @@ small,
 .file-preview__sheet table {
     width: auto;
     min-width: 100%;
-    font-size: 0.85rem;
+    font-size: 0.8572rem;
 }
 
 .file-preview__sheet td {
@@ -2916,6 +2976,32 @@ small,
     }
 }
 
+/* "Skip to content" link: hidden until a keyboard user tabs onto it, then it shows at the top left. */
+.skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2000;
+    padding: 0.6rem 1rem;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-primary);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: none;
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* The page body receives focus from the skip link; it needs no focus ring of its own. */
+.app-content:focus {
+    outline: none;
+}
+
 /* Touch screens (phones and tablets) -------------------------------------- */
 
 @media (pointer: coarse) {
@@ -2928,17 +3014,127 @@ small,
         font-size: 16px !important;
     }
 
-    /* Small buttons get a finger-sized tap area. */
+    /* Every button is at least 44px tall, so a thumb hits the one it aims at, with the label kept
+       in the middle of it. */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    /* Card buttons that are not Bootstrap .btn (the subject cards) follow the same size. */
+    .subject-card__action {
+        min-height: 44px;
+    }
+
+    /* Buttons in a row keep at least 8px apart (gap-2 is only 7px on the 14px root). */
+    .gap-2:has(> .btn, > form > .btn, > a.btn) {
+        gap: 8px !important;
+    }
+
     .btn-sm,
     .btn-group-sm > .btn {
-        min-height: 36px;
+        min-height: 44px;
         padding-right: 0.75rem;
         padding-left: 0.75rem;
     }
 
+    /* Fields at least 44px tall, so they are easy to hit with a thumb. */
+    .form-control,
+    .form-select {
+        min-height: 44px;
+    }
+
+    .schedule-row__remove .btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    /* Icon-only small buttons (an eye, a pencil) and tabs get a full finger-sized target. */
+    .btn-sm:has(> .bi:only-child) {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .nav-tabs .nav-link,
+    .nav-pills .nav-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    /* A checkbox or radio with its label becomes one 44px-tall tap row; the box lines up with the
+       first line of the label, and extra lines (help text, errors) wrap underneath the label. */
+    .form-check:not(.form-switch):not(.form-check-inline) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        column-gap: 0.65rem;
+        min-height: 44px;
+        padding-left: 0;
+    }
+
+    .form-check:not(.form-switch):not(.form-check-inline) > .form-check-input {
+        float: none;
+        flex-shrink: 0;
+        width: 1.25rem;
+        height: 1.25rem;
+        margin: calc(22px - 0.625rem) 0 0;
+    }
+
+    .form-check:not(.form-switch):not(.form-check-inline) > .form-check-label {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        padding-top: calc((44px - 1.5em) / 2);
+        padding-bottom: calc((44px - 1.5em) / 2);
+        line-height: 1.5;
+    }
+
+    .form-check:not(.form-switch):not(.form-check-inline) > :not(.form-check-input):not(.form-check-label) {
+        flex-basis: 100%;
+        margin-top: -0.25rem;
+        padding-left: calc(1.25rem + 0.65rem);
+    }
+
+    .input-group-radio {
+        min-width: 44px;
+        justify-content: center;
+    }
+
+    /* Topbar buttons, menu items, the menu's close button and dropdown items: all 44px to tap. */
+    .app-topbar .app-topbar__toggle,
+    .app-topbar .app-icon-button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .app-user-button {
+        min-height: 44px;
+    }
+
+    .app-sidebar .nav-link {
+        min-height: 44px;
+    }
+
+    .app-sidebar__brand .btn-close {
+        box-sizing: content-box;
+        width: 1rem;
+        height: 1rem;
+        padding: calc((44px - 1rem) / 2);
+        margin: -0.5rem -0.5rem -0.5rem 0;
+    }
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
     .page-link {
-        min-width: 40px;
-        min-height: 40px;
+        min-width: 44px;
+        min-height: 44px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2983,7 +3179,7 @@ small,
     }
 
     .directory-stat__label {
-        font-size: 0.68rem;
+        font-size: 0.8572rem;
         letter-spacing: 0;
     }
 
@@ -3048,10 +3244,17 @@ small,
    Everything here reads the --ui-* tokens, so both themes share one set of rules.
    ========================================================================== */
 
+/* Bootstrap's own text colours are tuned for white pages; on the dark surfaces they fall under
+   4.5:1, so the dark theme uses its lighter tokens for them. */
+[data-bs-theme="dark"] .text-primary { color: var(--ui-primary-fg) !important; }
+[data-bs-theme="dark"] .text-success { color: var(--ui-success) !important; }
+[data-bs-theme="dark"] .text-danger { color: var(--ui-danger) !important; }
+[data-bs-theme="dark"] .text-warning { color: var(--ui-warning) !important; }
+
 [data-bs-theme="dark"] {
-    --bs-link-color-rgb: 99, 102, 241;
-    --bs-link-hover-color-rgb: 124, 127, 245;
-    --bs-primary-rgb: 99, 102, 241;
+    --bs-link-color-rgb: 129, 140, 248;
+    --bs-link-hover-color-rgb: 165, 180, 252;
+    --bs-primary-rgb: 91, 94, 239;
     --bs-secondary-bg: var(--ui-surface-muted);
     --bs-tertiary-bg: var(--ui-surface-muted);
     --bs-emphasis-color: var(--ui-text);
@@ -3149,7 +3352,7 @@ h1, h2, h3, h4, h5, h6,
 .app-sidebar .nav-section {
     margin: 1.1rem 0.7rem 0.4rem;
     color: var(--ui-muted);
-    font-size: 0.68rem;
+    font-size: 0.8572rem;
     font-weight: 700;
     letter-spacing: 0.08em;
 }
@@ -3181,7 +3384,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .app-sidebar .nav-link:hover i {
-    color: var(--ui-primary);
+    color: var(--ui-primary-fg);
 }
 
 .app-sidebar .nav-link.active {
@@ -3203,7 +3406,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .app-sidebar .nav-link.active i {
-    color: var(--ui-primary);
+    color: var(--ui-primary-fg);
 }
 
 .app-sidebar .nav-link.disabled,
@@ -3340,7 +3543,7 @@ h1, h2, h3, h4, h5, h6,
 .app-icon-button:hover {
     background: var(--ui-surface-hover);
     border-color: var(--ui-border-strong);
-    color: var(--ui-primary);
+    color: var(--ui-primary-fg);
 }
 
 .app-theme-icon--dark,
@@ -3496,7 +3699,7 @@ a.card:hover,
     display: -webkit-box;
     overflow: hidden;
     color: var(--ui-muted);
-    font-size: 0.78rem;
+    font-size: 0.8572rem;
     line-height: 1.25;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -3513,7 +3716,7 @@ a.card:hover,
 @media (max-width: 575.98px) {
     .stat-tile {
         gap: 0.6rem;
-        padding: 0.75rem;
+        padding: 0.875rem;
     }
 
     .stat-tile .stat-icon {
@@ -3606,7 +3809,7 @@ a.card:hover,
 .predicate-badge {
     min-width: 2rem;
     padding: 0.4em 0.7em;
-    font-size: 0.8rem;
+    font-size: 0.8572rem;
 }
 
 .predicate-badge--a {
@@ -3636,7 +3839,7 @@ a.card:hover,
     padding-top: 0.85rem;
     border-top: 1px solid var(--ui-border);
     color: var(--ui-muted);
-    font-size: 0.85rem;
+    font-size: 0.8572rem;
 }
 
 .report-summary {
@@ -3652,7 +3855,7 @@ a.card:hover,
 .report-summary__label {
     margin-bottom: 0.2rem;
     color: var(--ui-muted);
-    font-size: 0.75rem;
+    font-size: 0.8572rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -3683,7 +3886,7 @@ a.card:hover,
     background: var(--ui-surface-muted);
     border-bottom: 1px solid var(--ui-border);
     color: var(--ui-muted);
-    font-size: 0.7rem;
+    font-size: 0.8572rem;
     font-weight: 700;
     letter-spacing: 0.06em;
 }
@@ -3799,6 +4002,11 @@ a.card:hover,
 .form-control[readonly],
 .form-select:disabled {
     background-color: var(--ui-surface-muted);
+}
+
+/* The cell around a quiz answer's radio is its label, so the whole cell can be tapped. */
+.input-group-radio {
+    cursor: pointer;
 }
 
 .form-check-input {
@@ -4106,5 +4314,717 @@ a.card:hover,
 
     .auth-brand--compact .auth-brand__text small {
         color: var(--ui-muted);
+    }
+}
+
+/* Error pages (resources/views/errors): one centred card on the login page background. */
+.error-card {
+    width: 100%;
+    max-width: 480px;
+    padding: 2.5rem 2rem;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-lg);
+    text-align: center;
+}
+
+.error-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 1.25rem;
+    border-radius: 18px;
+    background: var(--ui-primary-soft);
+    color: var(--ui-primary-text);
+    font-size: 1.75rem;
+}
+
+.error-card__code {
+    margin-bottom: 0.35rem;
+    color: var(--ui-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.error-card__title {
+    margin-bottom: 0.75rem;
+    color: var(--ui-text);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.error-card__message {
+    margin-bottom: 1.75rem;
+    color: var(--ui-text-secondary);
+    line-height: 1.6;
+}
+
+.error-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.error-card__actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+}
+
+.error-footer {
+    margin: 1.5rem 0 0;
+    color: var(--ui-muted);
+    font-size: 0.8572rem;
+}
+
+/* Student subject card (resources/views/student/subjects/_card.blade.php): short lines instead of a field list. */
+.subject-card--compact .subject-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.subject-card__line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    color: var(--ui-text);
+    font-size: 0.9rem;
+}
+
+.subject-card__line > .bi {
+    flex: 0 0 auto;
+    margin-top: 0.1rem;
+    color: var(--ui-muted);
+}
+
+.subject-card__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.subject-chip {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--ui-border);
+    border-radius: 999px;
+    background: var(--ui-surface-muted);
+    color: var(--ui-text-secondary);
+    font-size: 0.8572rem;
+    white-space: nowrap;
+}
+
+.subject-card__description {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--ui-muted);
+    font-size: 0.875rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.subject-card__counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-top: auto;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--ui-border);
+    color: var(--ui-text-secondary);
+    font-size: 0.8572rem;
+}
+
+.subject-card__count--attention {
+    color: var(--ui-warning);
+    font-weight: 600;
+}
+
+/* Student subject page: info summary and material rows. */
+.subject-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    min-width: 0;
+}
+
+.material-row {
+    padding: 1rem 0;
+}
+
+.material-row:first-child {
+    padding-top: 0;
+}
+
+.material-row + .material-row {
+    border-top: 1px solid var(--ui-border);
+}
+
+.material-row__title {
+    color: var(--ui-text);
+    text-decoration: none;
+}
+
+.material-row__title:hover,
+.material-row__title:focus-visible {
+    color: var(--ui-primary-text);
+    text-decoration: underline;
+}
+
+/* Minimum text size: nothing readable goes below 12px (root is 14px, so 0.8572rem = 12px).
+   Bootstrap badges are 0.75em, which lands at 10.5px in normal text. */
+/* A long badge (class and subject name, a long status) wraps onto a second line instead of
+   pushing out of its box and under the button next to it. Same height as before on one line:
+   1.2 line-height + 0.25em padding top and bottom = the old 1 + 0.35em × 2. The radius stays a
+   pill on one line and becomes a rounded box when it wraps. */
+.badge {
+    max-width: 100%;
+    padding-top: 0.25em;
+    padding-bottom: 0.25em;
+    border-radius: 0.85em;
+    font-size: max(0.75em, 0.8572rem);
+    line-height: 1.2;
+    white-space: normal;
+    /* break-word, not anywhere: a table still sizes the column to the badge's longest word
+       ("Opsional" no longer splits into "Opsi / onal"), and only a word wider than the box breaks. */
+    overflow-wrap: break-word;
+}
+
+/* Row actions in admin tables: delete is an outline button set a little apart, so it reads as the
+   dangerous one rather than the third of three equal tiles. Touch screens get 44px targets. */
+.directory-action--delete {
+    margin-left: 0.35rem;
+    border-color: var(--ui-danger-border);
+    background: transparent;
+}
+
+.directory-action--delete:hover {
+    background: var(--ui-danger-soft);
+}
+
+@media (max-width: 767.98px), (pointer: coarse) {
+    .directory-actions {
+        gap: 0.5rem;
+    }
+
+    .directory-action {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* Student quiz page: one status line instead of stat tiles. */
+.quiz-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-surface);
+    color: var(--ui-text-secondary);
+}
+
+.quiz-callout > .bi {
+    font-size: 1.35rem;
+    color: var(--ui-muted);
+}
+
+.quiz-callout .fw-semibold {
+    color: var(--ui-text);
+}
+
+.quiz-callout--active {
+    border-color: var(--ui-primary-border);
+    background: var(--ui-primary-soft);
+}
+
+.quiz-callout--active > .bi,
+.quiz-callout--active .fw-semibold {
+    color: var(--ui-primary-text);
+}
+
+/* Student bottom navigation (phones and tablets, where the sidebar is hidden). */
+.app-bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--ui-border);
+    background: var(--ui-surface);
+    box-shadow: 0 -8px 24px -16px rgb(0 0 0 / 0.35);
+}
+
+.app-bottom-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    min-height: 56px;
+    padding: 0.4rem 0.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--ui-muted);
+    font-size: 0.8572rem;
+    font-weight: 500;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.app-bottom-nav__item .bi {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.app-bottom-nav__item:hover,
+.app-bottom-nav__item:active {
+    color: var(--ui-text);
+}
+
+.app-bottom-nav__item.is-active {
+    color: var(--ui-primary-text);
+    font-weight: 700;
+}
+
+.app-bottom-nav__item:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: -4px;
+    border-radius: var(--ui-radius-sm);
+}
+
+.app-bottom-nav__icon {
+    position: relative;
+    display: inline-flex;
+}
+
+.app-bottom-nav__dot {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--ui-surface);
+    border-radius: 50%;
+    background: var(--ui-danger-solid);
+}
+
+@media (max-width: 991.98px) {
+    /* Keep the last lines of the page clear of the bar. */
+    body:has(.app-bottom-nav) .app-main {
+        padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    }
+}
+
+/* Tables on phones and tablets -------------------------------------------
+   Each row becomes a card: the first real column is the card's title, every other value sits under
+   its column name, and the row's buttons get a full-width strip at the bottom. app.js adds the
+   classes and labels; a table with data-table-scroll keeps scrolling sideways instead. */
+@media (max-width: 991.98px) {
+    .table-responsive:has(> .table-stack) {
+        overflow-x: visible;
+    }
+
+    .table-stack,
+    .table-stack > tbody,
+    .table-stack > tbody > tr,
+    .table-stack > tbody > tr > td,
+    .table-stack > tbody > tr > th {
+        display: block;
+        width: 100% !important;
+    }
+
+    /* The column names are shown in each card, so the header row is only kept for screen readers. */
+    .table-stack > thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .table-stack > tbody > tr {
+        position: relative;
+        margin-bottom: 0.75rem;
+        padding: 0.85rem 1rem;
+        border: 1px solid var(--ui-border);
+        border-radius: 12px;
+        background: var(--ui-surface);
+    }
+
+    .table-stack > tbody > tr:last-child {
+        margin-bottom: 0;
+    }
+
+    .table.table-stack > tbody > tr > td,
+    .table.table-stack > tbody > tr > th,
+    .directory-table.table-stack tbody td {
+        position: relative;
+        padding: 0.3rem 0 0.3rem 42%;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        text-align: left !important;
+        white-space: normal;
+    }
+
+    .table-stack > tbody > tr > [data-label]::before {
+        content: attr(data-label);
+        position: absolute;
+        top: 0.3rem;
+        left: 0;
+        width: calc(42% - 0.75rem);
+        color: var(--ui-muted);
+        font-size: 0.8572rem;
+        font-weight: 600;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .table.table-stack > tbody > tr > .cell-title,
+    .directory-table.table-stack tbody td.cell-title,
+    .table.table-stack > tbody > tr > .cell-full,
+    .directory-table.table-stack tbody td.cell-full {
+        padding: 0 0 0.45rem;
+        font-weight: 600;
+    }
+
+    .table.table-stack > tbody > tr > .cell-full,
+    .directory-table.table-stack tbody td.cell-full {
+        padding: 0.5rem 0;
+        font-weight: inherit;
+    }
+
+    .table-stack > tbody > tr:not(:has(form, .collapse)) > .cell-full {
+        text-align: center !important;
+    }
+
+    /* A one-cell row is either an empty-state message (dashed) or a panel that opens under the row
+       above, such as the grading form; while that panel is closed the row takes no space. */
+    .table-stack > tbody > tr:has(> .cell-full:only-child):not(:has(form, .collapse)) {
+        border-style: dashed;
+    }
+
+    .table-stack > tbody > tr:has(> .cell-full:only-child > .collapse:not(.show):not(.collapsing)) {
+        display: none;
+    }
+
+    .table-stack > tbody > tr:has(> .cell-full:only-child .collapse) {
+        margin-top: -0.5rem;
+        border-top-style: dashed;
+    }
+
+    .table-stack > tbody > tr > .cell-index {
+        display: none;
+    }
+
+    /* A row checkbox sits in the card's top-right corner, with room left for the title. */
+    .table.table-stack > tbody > tr > .cell-check,
+    .directory-table.table-stack tbody td.cell-check {
+        position: absolute;
+        top: 0.55rem;
+        right: 0.6rem;
+        width: auto !important;
+        padding: 0;
+    }
+
+    .table-stack > tbody > tr > .cell-check .form-check-input {
+        width: 1.35rem;
+        height: 1.35rem;
+        margin: 0.6rem;
+    }
+
+    .table-stack > tbody > tr:has(> .cell-check) > .cell-title {
+        padding-right: 3rem;
+    }
+
+    .table.table-stack > tbody > tr > .cell-actions,
+    .directory-table.table-stack tbody td.cell-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.6rem;
+        padding: 0.7rem 0 0;
+        border-top: 1px solid var(--ui-border);
+    }
+
+    .table-stack > tbody > tr > .cell-actions > * {
+        margin: 0 !important;
+    }
+
+    .table-stack > tbody > tr > .cell-actions .btn {
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .table-stack > tbody > tr > .cell-actions .directory-actions {
+        justify-content: flex-start;
+    }
+
+    /* Buttons grouped inside the strip keep a full gap too, so a thumb can't catch two at once. */
+    .table-stack > tbody > tr > .cell-actions .d-flex,
+    .table-stack > tbody > tr > .cell-actions .d-inline-flex {
+        flex-wrap: wrap;
+        gap: 0.5rem !important;
+    }
+}
+
+/* Tablets: two cards per row, so they don't stretch across the whole screen. Message rows and
+   opened panels still take the full width. */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .table-stack > tbody {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    .table-stack > tbody > tr {
+        margin: 0 !important;
+    }
+
+    .table-stack > tbody > tr:has(> .cell-full:only-child) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* A form that is on its way: its button shows a spinner and ignores further taps (see app.js). */
+.btn.is-busy {
+    pointer-events: none;
+    cursor: progress;
+    opacity: 0.75;
+}
+
+.btn-busy-spinner {
+    flex-shrink: 0;
+    margin-right: 0.5rem;
+}
+
+/* Bootstrap's .small is 0.875em of its parent, so it shrinks again inside text that is already small
+   (11px labels in places). Keep it readable: never under 12px, and 13px on phones. */
+small,
+.small {
+    font-size: max(0.875em, 12px);
+}
+
+@media (max-width: 575.98px) {
+    small,
+    .small {
+        font-size: max(0.875em, 13px);
+    }
+}
+
+/* On phones, text people actually read (field labels and hints, card descriptions, the login help)
+   is set at 13px rather than 12px. Badges and the footer stay small on purpose. */
+@media (max-width: 575.98px) {
+    .form-label,
+    .form-text,
+    .subject-card__value,
+    .subject-card__description,
+    .directory-person__meta,
+    .auth-help,
+    .auth-remember .form-check-label {
+        font-size: 13px;
+    }
+}
+
+/* A picture that opens full size (images/_zoomable.blade.php): a small expand badge in its corner. */
+.image-zoom {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+    cursor: zoom-in;
+}
+
+.image-zoom img {
+    display: block;
+}
+
+.image-zoom__hint {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    background: rgba(11, 13, 24, 0.7);
+    color: #FFFFFF;
+    font-size: 0.875rem;
+    pointer-events: none;
+}
+
+.image-zoom:focus-visible {
+    outline: 3px solid var(--ui-primary-fg);
+    outline-offset: 2px;
+    border-radius: var(--ui-radius-sm);
+}
+
+/* The full-screen picture viewer opened from those links (app.js). */
+.image-viewer .modal-content {
+    background: #05060C;
+    color: #FFFFFF;
+}
+
+.image-viewer .modal-header {
+    gap: 0.5rem;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.image-viewer .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.image-viewer__body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    overflow: auto;
+}
+
+.image-viewer__image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    cursor: zoom-in;
+}
+
+.image-viewer.is-full-size .image-viewer__body {
+    display: block;
+}
+
+.image-viewer.is-full-size .image-viewer__image {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out;
+}
+
+/* Shown in place of a picture whose file is missing. */
+.image-missing {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px dashed var(--ui-border-strong);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface-muted);
+    color: var(--ui-muted);
+    font-size: 0.875rem;
+}
+
+/* On a PC, a form with one field per line doesn't need the whole content width: a 1,300px-wide title
+   box is hard to scan and the eye loses its place between label and field. Single-column forms
+   (no fields side by side in col-md or col-lg columns) stop at about 840px; a card that holds nothing but such a form
+   shrinks with it. Forms with fields side by side get more room, about 1050px, so a row of three still fits.
+   Forms holding a table or schedule rows (five fields in a line, see admin/subjects) keep the full width. */
+@media (min-width: 1200px) {
+    .app-content form:has(.form-label):not(:has(table, [data-table-scroll], [data-schedule-row])):not([data-auto-submit]):not([method="get" i]):not(.form-layout, .form-layout *),
+    .app-content .card:has(> .card-body > form:only-child .form-label):not(:has(table, [data-table-scroll], [data-schedule-row])):not(.form-layout *) {
+        max-width: 75rem;
+    }
+
+    .app-content form:has(.form-label):not(:has([class*="col-sm-"], [class*="col-md-"], [class*="col-lg-"], [class*="col-xl-"], .col, table, [data-table-scroll], [data-schedule-row])):not([data-auto-submit]):not([method="get" i]):not(.form-layout *) {
+        max-width: 60rem;
+    }
+
+    .app-content .card:has(> .card-body > form:only-child .form-label):not(:has([class*="col-sm-"], [class*="col-md-"], [class*="col-lg-"], [class*="col-xl-"], .col, table, [data-table-scroll], [data-schedule-row])):not(.form-layout *) {
+        max-width: 60rem;
+    }
+}
+
+/* Help text under a form or a table keeps to a readable line length on wide screens. */
+.app-content p.small,
+.app-content ul.small,
+.app-content ol.small,
+.app-content .form-text {
+    max-width: 70ch;
+}
+
+.app-content .text-center p.small,
+.app-content p.small.text-center {
+    margin-inline: auto;
+}
+
+/* Keyboard users need to see where they are. The sidebar links drop Bootstrap's focus shadow, so they get an outline
+   when reached with Tab (a mouse click doesn't show it). */
+.app-sidebar .nav-link:focus-visible {
+    outline: 2px solid var(--ui-primary-fg);
+    outline-offset: -2px;
+}
+
+/* Two-card form (details left, schedule and save button right), e.g. resources/views/teacher/quizzes/_form.blade.php.
+   It fills the content area instead of taking the single-form caps above (they skip `.form-layout` and what is in it).
+   A row with `form-layout` around a form card and a tips card works the same way. On a PC the
+   right card stays in view while the left one scrolls, so the save button is always at hand. */
+/* Tips beside a short form (resources/views/forms/_tips.blade.php): a light bulb, then the sentence. */
+.form-tips__list {
+    display: grid;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ui-text-secondary);
+}
+
+.form-tips__list li {
+    display: flex;
+    gap: 0.625rem;
+    align-items: flex-start;
+}
+
+/* Beside an admin form, whose section titles are small uppercase labels, the tips heading matches them. */
+.form-layout:has(.admin-form) .form-tips .admin-form__section-title {
+    color: var(--ui-muted);
+    font-size: 0.8572rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.form-tips__list .bi {
+    flex-shrink: 0;
+    margin-top: 0.1em;
+    color: var(--ui-primary-fg);
+}
+
+/* Save and cancel at the bottom of the right card, after a divider. Side by side at their own width while the
+   card spans the page (tablets); full-width and stacked where the card is narrow (the PC side column, phones). */
+.form-layout__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ui-border);
+}
+
+@media (max-width: 575.98px), (min-width: 1200px) {
+    .form-layout__actions {
+        display: grid;
+    }
+}
+
+@media (min-width: 1200px) {
+    .form-layout__aside {
+        position: sticky;
+        top: 5rem;
     }
 }

@@ -20,9 +20,7 @@
             </div>
             <div class="text-break" style="white-space: pre-line;">{{ $reply->body }}</div>
             @if ($reply->image_path)
-                <a href="{{ route("{$routePrefix}.replies.image", [$discussion, $reply]) }}" target="_blank" rel="noopener">
-                    <img src="{{ route("{$routePrefix}.replies.image", [$discussion, $reply]) }}" alt="Gambar balasan" class="rounded bg-light mt-3" style="width: 100%; max-width: 280px; aspect-ratio: 1 / 1; object-fit: contain;" loading="lazy">
-                </a>
+                <div class="mt-3">@include('images._zoomable', ['url' => route("{$routePrefix}.replies.image", [$discussion, $reply]), 'alt' => 'Gambar balasan', 'class' => 'rounded bg-light', 'style' => 'width: 100%; max-width: 280px; aspect-ratio: 1 / 1; object-fit: scale-down;'])</div>
             @endif
             <div class="d-flex flex-wrap gap-2 mt-3">
                 @can('reply', $discussion)

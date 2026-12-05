@@ -96,7 +96,7 @@
                     <div class="fw-semibold text-break">{{ $loop->iteration }}. {{ $question->question }}</div>
                 </div>
                 @if ($question->image_path)
-                    <img src="{{ route('teacher.quizzes.questions.image', [$quiz, $question]) }}" alt="Gambar soal {{ $loop->iteration }}" class="img-fluid rounded mt-2" style="max-height: 200px;" loading="lazy">
+                    <div class="mt-2">@include('images._zoomable', ['url' => route('teacher.quizzes.questions.image', [$quiz, $question]), 'alt' => 'Gambar soal '.$loop->iteration, 'class' => 'rounded', 'size' => $question->imageSize(), 'maxHeight' => 200])</div>
                 @endif
                 <ul class="list-unstyled small mt-2 mb-2">
                     @foreach ($question->options as $option)

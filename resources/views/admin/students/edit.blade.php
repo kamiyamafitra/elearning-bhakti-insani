@@ -101,7 +101,7 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="phone">No. Telepon</label>
-                    <input type="text" id="phone" name="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone', $student->phone) }}" inputmode="tel">
+                    <input type="tel" id="phone" name="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone', $student->phone) }}" inputmode="tel">
                     @error('phone')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -127,7 +127,7 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="parent_phone">No. Telepon Orang Tua/Wali</label>
-                    <input type="text" id="parent_phone" name="parent_phone" class="form-control @error('parent_phone') is-invalid @enderror" value="{{ old('parent_phone', $student->parent_phone) }}" inputmode="tel">
+                    <input type="tel" id="parent_phone" name="parent_phone" class="form-control @error('parent_phone') is-invalid @enderror" value="{{ old('parent_phone', $student->parent_phone) }}" inputmode="tel">
                     @error('parent_phone')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror

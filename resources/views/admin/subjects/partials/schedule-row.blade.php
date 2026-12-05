@@ -12,8 +12,8 @@
     <input type="hidden" name="schedules[{{ $index }}][id]" value="{{ $rowId }}">
 
     <div class="schedule-row__field">
-        <label class="form-label">Kelas</label>
-        <select name="schedules[{{ $index }}][class_id]" class="form-select">
+        <label class="form-label" for="schedule-{{ $index }}-class-id">Kelas</label>
+        <select id="schedule-{{ $index }}-class-id" name="schedules[{{ $index }}][class_id]" class="form-select">
             <option value="">Pilih Kelas</option>
             @foreach ($classes as $class)
                 <option value="{{ $class->id }}" @selected((string) $classId === (string) $class->id)>
@@ -24,8 +24,8 @@
     </div>
 
     <div class="schedule-row__field schedule-row__field--teacher">
-        <label class="form-label">Guru Pengajar</label>
-        <select name="schedules[{{ $index }}][teacher_id]" class="form-select">
+        <label class="form-label" for="schedule-{{ $index }}-teacher-id">Guru Pengajar</label>
+        <select id="schedule-{{ $index }}-teacher-id" name="schedules[{{ $index }}][teacher_id]" class="form-select">
             <option value="">Pilih Guru Pengajar</option>
             @foreach ($teachers as $teacher)
                 <option value="{{ $teacher->id }}" @selected((string) $teacherId === (string) $teacher->id)>
@@ -38,9 +38,9 @@
         @enderror
     </div>
 
-    <div class="schedule-row__field">
-        <label class="form-label">Hari</label>
-        <select name="schedules[{{ $index }}][day_of_week]" class="form-select">
+    <div class="schedule-row__field schedule-row__field--day">
+        <label class="form-label" for="schedule-{{ $index }}-day-of-week">Hari</label>
+        <select id="schedule-{{ $index }}-day-of-week" name="schedules[{{ $index }}][day_of_week]" class="form-select">
             <option value="">Pilih Hari</option>
             @foreach (\App\Models\ClassSchedule::DAYS as $value => $label)
                 <option value="{{ $value }}" @selected((string) $dayOfWeek === (string) $value)>{{ $label }}</option>
@@ -49,20 +49,20 @@
     </div>
 
     <div class="schedule-row__field">
-        <label class="form-label">Jam Mulai</label>
+        <label class="form-label" for="schedule-{{ $index }}-start-time">Jam Mulai</label>
         <input
             type="time"
-            name="schedules[{{ $index }}][start_time]"
+            id="schedule-{{ $index }}-start-time" name="schedules[{{ $index }}][start_time]"
             class="form-control"
             value="{{ $startTime }}"
         >
     </div>
 
     <div class="schedule-row__field">
-        <label class="form-label">Jam Selesai</label>
+        <label class="form-label" for="schedule-{{ $index }}-end-time">Jam Selesai</label>
         <input
             type="time"
-            name="schedules[{{ $index }}][end_time]"
+            id="schedule-{{ $index }}-end-time" name="schedules[{{ $index }}][end_time]"
             class="form-control"
             value="{{ $endTime }}"
         >

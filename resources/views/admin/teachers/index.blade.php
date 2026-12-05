@@ -59,7 +59,7 @@
         </div>
     </section>
 
-    <form method="GET" action="{{ route('admin.teachers.index') }}" class="directory-toolbar" role="search">
+    <form method="GET" action="{{ route('admin.teachers.index') }}" class="directory-toolbar" role="search" data-auto-submit>
         <div class="directory-search">
             <i class="bi bi-search" aria-hidden="true"></i>
             <input
@@ -76,7 +76,7 @@
             <input type="hidden" name="per_page" value="{{ $perPage }}">
         @endif
 
-        <button class="btn btn-primary directory-toolbar__button" type="submit">
+        <button class="btn btn-primary directory-toolbar__button" type="submit" data-auto-submit-button>
             <i class="bi bi-funnel me-1" aria-hidden="true"></i>
             Terapkan
         </button>
@@ -198,7 +198,7 @@
 
             @if ($teachers->hasPages())
                 <div class="directory-pagination p-3">
-                    {{ $teachers->links('pagination::bootstrap-5') }}
+                    {{ $teachers->links('pagination::bootstrap-5', ['hideSummary' => true]) }}
                 </div>
             @endif
         @endif

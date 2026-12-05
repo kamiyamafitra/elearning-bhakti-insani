@@ -46,11 +46,11 @@
             <div class="row g-3">
                 <div class="col-md-4">
                     <label class="form-label" for="nisn">NISN</label>
-                    <input type="text" id="nisn" name="nisn" class="form-control" value="{{ old('nisn') }}">
+                    <input type="text" id="nisn" name="nisn" class="form-control" value="{{ old('nisn') }}" inputmode="numeric">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="nis">NIS</label>
-                    <input type="text" id="nis" name="nis" class="form-control" value="{{ old('nis') }}">
+                    <input type="text" id="nis" name="nis" class="form-control" value="{{ old('nis') }}" inputmode="numeric">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="class_id">Kelas</label>
@@ -75,7 +75,7 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="phone">No. Telepon</label>
-                    <input type="text" id="phone" name="phone" class="form-control" value="{{ old('phone') }}">
+                    <input type="tel" id="phone" name="phone" class="form-control" value="{{ old('phone') }}">
                 </div>
                 <div class="col-12">
                     <label class="form-label" for="address">Alamat</label>
@@ -87,7 +87,7 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="parent_phone">No. Telepon Orang Tua/Wali</label>
-                    <input type="text" id="parent_phone" name="parent_phone" class="form-control" value="{{ old('parent_phone') }}">
+                    <input type="tel" id="parent_phone" name="parent_phone" class="form-control" value="{{ old('parent_phone') }}">
                 </div>
             </div>
 

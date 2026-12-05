@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 
 trait ChoosesPageSize
 {
-    public const DEFAULT_PER_PAGE = 5;
+    public const DEFAULT_PER_PAGE = 15;
 
     /**
      * Rows per page the admin can pick, in steps of 5.

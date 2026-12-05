@@ -160,6 +160,29 @@ class CreateFormLayoutTest extends TestCase
         $response->assertSee('value="'.$academicYear->id.'" selected', false);
     }
 
+    public function test_class_create_form_shows_each_error_under_its_field_and_limits_lengths(): void
+    {
+        $academicYear = $this->makeAcademicYear();
+        Classes::create(['academic_year_id' => $academicYear->id, 'name' => 'X TKJ 1', 'code' => 'X-TKJ-1']);
+
+        $response = $this->actingAs($this->admin())
+            ->from(route('admin.classes.create'))
+            ->followingRedirects()
+            ->post(route('admin.classes.store'), [
+                'academic_year_id' => $academicYear->id,
+                'name' => 'X TKJ 2',
+                'code' => 'X-TKJ-1',
+            ]);
+
+        $response->assertOk();
+        $html = $response->getContent();
+
+        // The wrong field is marked and its message sits right under it; the other fields are not marked.
+        $this->assertMatchesRegularExpression('/id="code" name="code" class="form-control\s+is-invalid\s*"[^>]*maxlength="20"[^>]*>\s*<div class="invalid-feedback">Kode sudah digunakan\.<\/div>/', $html);
+        $this->assertMatchesRegularExpression('/id="name" name="name" class="form-control\s*"[^>]*maxlength="50"/', $html);
+        $this->assertMatchesRegularExpression('/id="level" name="level" class="form-control\s*"[^>]*maxlength="10"/', $html);
+    }
+
     public function test_student_can_still_be_created_through_the_existing_route(): void
     {
         $class = $this->makeClass('X TKJ 1');

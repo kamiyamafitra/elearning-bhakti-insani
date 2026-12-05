@@ -34,6 +34,19 @@ class QuizQuestion extends Model
     }
 
     /**
+     * Width and height of the question picture, so the page keeps room for it while it loads.
+     *
+     * @return array{width: int, height: int}|null
+     */
+    public function imageSize(): ?array
+    {
+        $path = $this->image_path ? Storage::disk('local')->path($this->image_path) : null;
+        $size = $path && is_file($path) ? @getimagesize($path) : false;
+
+        return $size ? ['width' => $size[0], 'height' => $size[1]] : null;
+    }
+
+    /**
      * Serve the question image from private storage, so it stays hidden until a student has started.
      */
     public function imageResponse(): BinaryFileResponse

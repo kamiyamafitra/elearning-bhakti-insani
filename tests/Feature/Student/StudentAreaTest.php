@@ -123,7 +123,7 @@ class StudentAreaTest extends TestCase
         $response->assertSee('Belum ada mata pelajaran');
     }
 
-    public function test_subject_page_uses_the_shared_card_design_with_student_data(): void
+    public function test_subject_page_shows_compact_cards_with_student_data(): void
     {
         $class = $this->makeClass('10 PPLG');
         $student = $this->makeStudent($class);
@@ -139,9 +139,9 @@ class StudentAreaTest extends TestCase
         $response->assertSee('1 Mata Pelajaran');
         $response->assertSee('subject-card__header', false);
         $response->assertSee('subject-card__code', false);
-        $response->assertSee('Jadwal Kelas');
-        $response->assertSee('Guru Pengajar');
-        $response->assertSee('Kelas Anda');
+        $response->assertDontSee('Kode Mata Pelajaran');
+        $response->assertDontSee('Kelas Anda');
+        $response->assertSee('0 materi');
         $response->assertSee('Mata pelajaran bahasa Jepang.');
         $response->assertSee('Wahyudi');
         $response->assertSee('10 PPLG');
@@ -267,7 +267,8 @@ class StudentAreaTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Seni Budaya');
-        $response->assertSee('Belum ada deskripsi mata pelajaran.');
+        // An empty description is simply left out rather than filling the card with a placeholder.
+        $response->assertDontSee('subject-card__description', false);
         $response->assertSee('Belum ada jadwal');
         $response->assertSee('Wahyudi');
     }
@@ -433,5 +434,33 @@ class StudentAreaTest extends TestCase
         $discussions = $this->actingAs($student)->get(route('student.discussions.index'));
         $discussions->assertOk();
         $discussions->assertSee('Belum ada diskusi.');
+    }
+
+    public function test_student_pages_have_a_phone_bottom_bar_with_the_current_page_marked(): void
+    {
+        $class = $this->makeClass('10 PPLG');
+        $student = $this->makeStudent($class);
+
+        $response = $this->actingAs($student)->get(route('student.subjects.index'));
+
+        $response->assertOk()
+            ->assertSee('app-bottom-nav', false)
+            ->assertSeeInOrder(['Beranda', 'Mapel', 'Kuis', 'Nilai', 'Lainnya']);
+
+        // Only the current section is marked as the active page.
+        $this->assertSame(1, preg_match_all('/app-bottom-nav__item is-active"\s+aria-current="page"/', $response->getContent()));
+        $this->assertMatchesRegularExpression('#href="'.preg_quote(route('student.subjects.index'), '#').'" class="app-bottom-nav__item is-active"#', $response->getContent());
+    }
+
+    public function test_quiz_page_explains_when_no_quiz_is_open(): void
+    {
+        $class = $this->makeClass('10 PPLG');
+        $student = $this->makeStudent($class);
+
+        $this->actingAs($student)
+            ->get(route('student.quizzes.index'))
+            ->assertOk()
+            ->assertDontSee('Kuis Tersedia')
+            ->assertSee('Belum ada kuis yang tersedia.');
     }
 }

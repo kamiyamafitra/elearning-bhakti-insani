@@ -90,6 +90,35 @@ class Assignment extends Model
         return $this->due_at !== null && $this->due_at->isPast();
     }
 
+    /**
+     * A short, human deadline for task lists ("Besok, 23:59", "3 hari lagi", "Terlambat 2 hari")
+     * and how urgent it is: danger (late or due today), warning (due tomorrow) or neutral.
+     *
+     * @return array{text: string, tone: string}
+     */
+    public function dueSummary(): array
+    {
+        if ($this->due_at === null) {
+            return ['text' => 'Tanpa deadline', 'tone' => 'neutral'];
+        }
+
+        if ($this->due_at->isPast()) {
+            $daysLate = (int) $this->due_at->copy()->startOfDay()->diffInDays(now()->startOfDay());
+
+            return ['text' => $daysLate < 1 ? 'Terlambat' : "Terlambat {$daysLate} hari", 'tone' => 'danger'];
+        }
+
+        $daysLeft = (int) now()->startOfDay()->diffInDays($this->due_at->copy()->startOfDay());
+        $time = $this->due_at->format('H:i');
+
+        return match (true) {
+            $daysLeft === 0 => ['text' => "Hari ini, {$time}", 'tone' => 'danger'],
+            $daysLeft === 1 => ['text' => "Besok, {$time}", 'tone' => 'warning'],
+            $daysLeft <= 7 => ['text' => "{$daysLeft} hari lagi", 'tone' => 'neutral'],
+            default => ['text' => $this->due_at->format('d-m-Y'), 'tone' => 'neutral'],
+        };
+    }
+
     public function hasAttachment(): bool
     {
         return filled($this->attachment_path);

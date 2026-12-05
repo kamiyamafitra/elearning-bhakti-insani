@@ -33,7 +33,7 @@
             <div class="text-muted small mb-2">Soal {{ $questionNumber }} dari {{ $totalQuestions }}</div>
             <div class="fs-6 fw-semibold text-break mb-2" id="quizQuestionText" style="white-space: pre-line;">{{ $question->question }}</div>
             @if ($question->image_path)
-                <img src="{{ route('student.quizzes.questions.image', [$quiz, $question]) }}" alt="Gambar soal {{ $questionNumber }}" class="img-fluid rounded mb-3" style="max-height: 320px;">
+                <div class="mb-3">@include('images._zoomable', ['url' => route('student.quizzes.questions.image', [$quiz, $question]), 'alt' => 'Gambar soal '.$questionNumber, 'class' => 'rounded', 'size' => $question->imageSize(), 'maxHeight' => 320, 'loading' => 'eager'])</div>
             @endif
             @foreach ($options as $option)
                 <div class="form-check mb-2">

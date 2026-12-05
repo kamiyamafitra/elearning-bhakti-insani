@@ -24,11 +24,11 @@
                     </div>
 
                     <label class="form-label" for="logo">Unggah Logo</label>
-                    <input type="file" id="logo" name="logo" class="form-control @error('logo') is-invalid @enderror" accept=".png,.jpg,.jpeg,.webp">
+                    <input type="file" id="logo" name="logo" class="form-control @error('logo') is-invalid @enderror" accept=".png,.jpg,.jpeg,.webp" data-max-kilobytes="1024">
                     @error('logo')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
-                    <div class="form-text">PNG, JPG, atau WEBP, maksimal 1 MB. Sebaiknya berbentuk persegi.</div>
+                    <div class="form-text">PNG, JPG, atau WEBP, maksimal 1 MB (gambar yang lebih besar diperkecil otomatis). Sebaiknya berbentuk persegi.</div>
 
                     @if ($settings->hasUploadedLogo())
                         <div class="form-check mt-3">
@@ -70,7 +70,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="phone">Telepon</label>
-                            <input type="text" id="phone" name="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone', $settings->phone) }}" maxlength="30">
+                            <input type="tel" id="phone" name="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone', $settings->phone) }}" maxlength="30">
                             @error('phone')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

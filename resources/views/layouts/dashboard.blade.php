@@ -29,6 +29,8 @@
         };
     @endphp
 
+    <a class="skip-link" href="#main-content">Langsung ke isi halaman</a>
+
     <div class="app-shell">
         <aside class="app-sidebar offcanvas-lg offcanvas-start" id="sidebarMenu" tabindex="-1" aria-label="Menu navigasi">
             <div class="app-sidebar__brand">
@@ -62,7 +64,7 @@
                         <i class="bi bi-sun app-theme-icon--dark" aria-hidden="true"></i>
                     </button>
                     <div class="dropdown">
-                        <button class="app-user-button" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button class="app-user-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu akun {{ $currentUser->name ?? '' }}">
                             <span class="app-avatar" aria-hidden="true">{{ strtoupper(substr($currentUser->name ?? 'U', 0, 1)) }}</span>
                             <span class="app-user-button__text d-none d-md-flex">
                                 <span class="app-user-button__name">{{ $currentUser->name ?? '' }}</span>
@@ -83,7 +85,7 @@
                 </div>
             </header>
 
-            <main class="app-content">
+            <main class="app-content" id="main-content" tabindex="-1">
                 @hasSection('page-title')
                     <div class="page-header">
                         <div>
@@ -107,6 +109,10 @@
                 @if($errors->any() && ! View::hasSection('hide-error-summary'))
                     <div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
                 @endif
+                @if($errors->any())
+                    {{-- Read by app.js to show each message next to its own field. --}}
+                    <script type="application/json" id="form-errors">{!! json_encode(array_map(fn ($messages) => $messages[0], $errors->getMessages()), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+                @endif
                 @yield('content')
             </main>
 
@@ -115,6 +121,7 @@
             </footer>
         </div>
     </div>
+    @yield('bottom-nav')
     @include('files._preview-modal')
     @stack('scripts')
 </body>

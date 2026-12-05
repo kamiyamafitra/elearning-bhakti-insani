@@ -11,15 +11,8 @@
     </a>
 </div>
 
-<div class="card card-dashboard">
-    <div class="card-body">
-        <form method="POST" action="{{ route('teacher.quizzes.store') }}">
-            @csrf
-            @include('teacher.quizzes._form')
-            <div class="mt-4">
-                <button type="submit" class="btn btn-primary">Simpan dan Tambah Soal</button>
-            </div>
-        </form>
-    </div>
-</div>
+<form method="POST" action="{{ route('teacher.quizzes.store') }}" class="form-layout">
+    @csrf
+    @include('teacher.quizzes._form', ['submitLabel' => 'Simpan dan Tambah Soal'])
+</form>
 @endsection

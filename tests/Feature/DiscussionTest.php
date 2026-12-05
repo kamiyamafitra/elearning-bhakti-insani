@@ -213,10 +213,21 @@ class DiscussionTest extends TestCase
         $reply = $this->makeReply($discussion, ['image_path' => 'discussion-images/balasan.png']);
 
         $this->actingAs($this->student)->get(route('student.discussions.show', $discussion))
-            ->assertSee('alt="Gambar diskusi" class="rounded bg-light mt-3" style="width: 100%; max-width: 280px; aspect-ratio: 1 / 1;', false)
-            ->assertSee('alt="Gambar balasan" class="rounded bg-light mt-3" style="width: 100%; max-width: 280px; aspect-ratio: 1 / 1;', false)
-            ->assertSee('<a href="'.route('student.discussions.image', $discussion).'" target="_blank"', false)
-            ->assertSee('<a href="'.route('student.discussions.replies.image', [$discussion, $reply]).'" target="_blank"', false);
+            ->assertSee('alt="Gambar diskusi"', false)
+            ->assertSee('alt="Gambar balasan"', false)
+            ->assertSee('style="width: 100%; max-width: 280px; aspect-ratio: 1 / 1;', false)
+            // Small pictures stay at their own size inside the square instead of being blown up and blurred.
+            ->assertSee('aspect-ratio: 1 / 1; object-fit: scale-down;', false)
+            // Tapping a picture opens it full size in the in-app viewer (the link itself works without JavaScript).
+            ->assertSee('<a href="'.route('student.discussions.image', $discussion).'" class="image-zoom" data-image-viewer', false)
+            ->assertSee('<a href="'.route('student.discussions.replies.image', [$discussion, $reply]).'" class="image-zoom" data-image-viewer', false);
+    }
+
+    public function test_image_fields_shrink_big_phone_photos_before_upload(): void
+    {
+        $this->actingAs($this->student)->get(route('student.discussions.create'))
+            ->assertSee('data-max-kilobytes="2048"', false)
+            ->assertSee('Foto yang lebih besar diperkecil otomatis.');
     }
 
     public function test_a_closed_discussion_refuses_replies_until_reopened(): void

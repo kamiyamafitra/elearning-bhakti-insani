@@ -9,51 +9,44 @@
     $availableCount = $quizzes->filter(fn ($quiz) => $quiz->isOpen() && ! $attempts->get($quiz->id)?->isSubmitted())->count();
 @endphp
 
-<div class="row g-3 mb-4">
-    <div class="col-md-6 col-xl-4">
-        <div class="card card-dashboard h-100">
-            <div class="card-body d-flex align-items-center gap-3">
-                <div class="stat-icon">
-                    <i class="bi bi-patch-question fs-4"></i>
+@php
+    $submittedCount = $attempts->filter->isSubmitted()->count();
+    $inProgressCount = $attempts->reject->isSubmitted()->count();
+@endphp
+
+@if ($quizzes->isNotEmpty())
+    {{-- One line that says what matters: can the student do a quiz right now? --}}
+    @if ($availableCount > 0 || $inProgressCount > 0)
+        <div class="quiz-callout quiz-callout--active mb-3" role="status">
+            <i class="bi bi-lightning-charge" aria-hidden="true"></i>
+            <div>
+                <div class="fw-semibold">
+                    @if ($inProgressCount > 0)
+                        {{ $inProgressCount }} kuis sedang Anda kerjakan.
+                    @else
+                        {{ $availableCount }} kuis bisa dikerjakan sekarang.
+                    @endif
                 </div>
-                <div>
-                    <div class="text-muted small">Kuis Tersedia</div>
-                    <div class="h4 mb-0">{{ $availableCount }}</div>
-                </div>
+                <div class="small">Kerjakan sebelum waktunya ditutup. Kuis yang sudah dikumpulkan tidak bisa diulang.</div>
             </div>
         </div>
-    </div>
-    <div class="col-md-6 col-xl-4">
-        <div class="card card-dashboard h-100">
-            <div class="card-body d-flex align-items-center gap-3">
-                <div class="stat-icon">
-                    <i class="bi bi-journal-code fs-4"></i>
-                </div>
-                <div>
-                    <div class="text-muted small">Mata Pelajaran</div>
-                    <div class="h4 mb-0">{{ $subjects->count() }}</div>
-                </div>
+    @else
+        <div class="quiz-callout mb-3" role="status">
+            <i class="bi bi-cup-hot" aria-hidden="true"></i>
+            <div>
+                <div class="fw-semibold">Belum ada kuis aktif saat ini.</div>
+                <div class="small">Kuis baru akan muncul di sini saat dibuka oleh guru. Nilai kuis yang sudah selesai tetap bisa dilihat di bawah.</div>
             </div>
         </div>
-    </div>
-    <div class="col-md-6 col-xl-4">
-        <div class="card card-dashboard h-100">
-            <div class="card-body d-flex align-items-center gap-3">
-                <div class="stat-icon">
-                    <i class="bi bi-check2-circle fs-4"></i>
-                </div>
-                <div>
-                    <div class="text-muted small">Sudah Dikerjakan</div>
-                    <div class="h4 mb-0">{{ $attempts->filter->isSubmitted()->count() }}</div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+    @endif
+@endif
 
 <div class="card card-dashboard">
-    <div class="card-header bg-white border-0">
-        <h5 class="mb-0">Kuis</h5>
+    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center gap-2">
+        <h5 class="mb-0">Daftar Kuis</h5>
+        @if ($submittedCount > 0)
+            <span class="badge text-bg-light">{{ $submittedCount }} selesai</span>
+        @endif
     </div>
     <div class="card-body">
         @if ($quizzes->isEmpty())

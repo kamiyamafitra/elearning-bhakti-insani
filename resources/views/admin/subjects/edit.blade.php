@@ -17,16 +17,16 @@
             <h2 class="h6 text-uppercase fw-bold mb-3 text-muted">Informasi Mata Pelajaran</h2>
 
             <div class="mb-3">
-                <label class="form-label">Kode Mata Pelajaran</label>
-                <input type="text" name="code" class="form-control" value="{{ old('code', $subject->code) }}" required>
+                <label class="form-label" for="code">Kode Mata Pelajaran</label>
+                <input type="text" id="code" name="code" class="form-control" value="{{ old('code', $subject->code) }}" required>
             </div>
             <div class="mb-3">
-                <label class="form-label">Nama Mata Pelajaran</label>
-                <input type="text" name="name" class="form-control" value="{{ old('name', $subject->name) }}" required>
+                <label class="form-label" for="name">Nama Mata Pelajaran</label>
+                <input type="text" id="name" name="name" class="form-control" value="{{ old('name', $subject->name) }}" required>
             </div>
             <div class="mb-4">
-                <label class="form-label">Deskripsi</label>
-                <textarea name="description" class="form-control" rows="3">{{ old('description', $subject->description) }}</textarea>
+                <label class="form-label" for="description">Deskripsi</label>
+                <textarea id="description" name="description" class="form-control" rows="3">{{ old('description', $subject->description) }}</textarea>
             </div>
 
             @include('admin.subjects.partials.schedule-editor', [

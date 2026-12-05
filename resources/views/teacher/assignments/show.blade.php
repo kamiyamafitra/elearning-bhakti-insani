@@ -12,6 +12,23 @@
     <a href="{{ route('teacher.assignments.edit', $assignment) }}" class="btn btn-outline-primary">
         <i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Edit Tugas
     </a>
+    <div class="dropdown ms-auto">
+        <button class="btn btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Aksi lain untuk tugas ini" title="Aksi lain">
+            <i class="bi bi-three-dots" aria-hidden="true"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+                <form method="POST" action="{{ route('teacher.assignments.destroy', $assignment) }}"
+                      onsubmit="return confirm('Hapus tugas ini beserta seluruh pengumpulan siswa? Tindakan ini tidak dapat dibatalkan.');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="dropdown-item text-danger">
+                        <i class="bi bi-trash me-2" aria-hidden="true"></i> Hapus Tugas
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
 </div>
 
 <div class="card card-dashboard">
@@ -61,76 +78,64 @@
                 {{ $assignment->allows_resubmission ? 'Pengumpulan ulang diizinkan' : 'Tanpa pengumpulan ulang' }}
             </span>
         </div>
-
-        <div class="mt-3 pt-3 border-top">
-            <form method="POST" action="{{ route('teacher.assignments.destroy', $assignment) }}"
-                  onsubmit="return confirm('Hapus tugas ini beserta seluruh pengumpulan siswa?');">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-sm btn-outline-danger">
-                    <i class="bi bi-trash me-1" aria-hidden="true"></i> Hapus Tugas
-                </button>
-            </form>
-        </div>
     </div>
 </div>
 
-<div class="row g-3 mt-1">
-    <div class="col-6 col-lg">
-        <div class="card card-dashboard h-100">
-            <div class="card-body">
-                <div class="text-muted small">Terkumpul</div>
-                <div class="h4 mb-0">{{ $stats['submitted'] }}</div>
-            </div>
+@php
+    $statFilters = [
+        'submitted' => ['Terkumpul', $stats['submitted']],
+        'not_submitted' => ['Belum Dikumpulkan', $stats['not_submitted']],
+        'late' => ['Terlambat', $stats['late']],
+        'pending' => ['Perlu Dinilai', $stats['pending']],
+        'graded' => ['Sudah Dinilai', $stats['graded']],
+    ];
+@endphp
+<div class="row g-3 mt-1" role="group" aria-label="Saring daftar pengumpulan">
+    @foreach ($statFilters as $key => [$label, $count])
+        @php($isActive = $filter === $key)
+        <div class="col-6 col-lg">
+            <a href="{{ route('teacher.assignments.show', $isActive ? $assignment : ['assignment' => $assignment, 'status' => $key]) }}#pengumpulan"
+               @class(['card card-dashboard stat-filter h-100', 'is-active' => $isActive, 'is-attention' => $key === 'pending' && $count > 0])
+               @if ($isActive) aria-current="true" @endif>
+                <div class="card-body">
+                    <div class="text-muted small">{{ $label }}</div>
+                    <div class="h4 mb-0">{{ $count }}</div>
+                </div>
+            </a>
         </div>
-    </div>
-    <div class="col-6 col-lg">
-        <div class="card card-dashboard h-100">
-            <div class="card-body">
-                <div class="text-muted small">Belum Dikumpulkan</div>
-                <div class="h4 mb-0">{{ $stats['not_submitted'] }}</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg">
-        <div class="card card-dashboard h-100">
-            <div class="card-body">
-                <div class="text-muted small">Terlambat</div>
-                <div class="h4 mb-0">{{ $stats['late'] }}</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg">
-        <div class="card card-dashboard h-100">
-            <div class="card-body">
-                <div class="text-muted small">Perlu Dinilai</div>
-                <div class="h4 mb-0">{{ $stats['pending'] }}</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg">
-        <div class="card card-dashboard h-100">
-            <div class="card-body">
-                <div class="text-muted small">Sudah Dinilai</div>
-                <div class="h4 mb-0">{{ $stats['graded'] }}</div>
-            </div>
-        </div>
-    </div>
+    @endforeach
 </div>
 
-<div class="card card-dashboard mt-3">
+<div class="card card-dashboard mt-3" id="pengumpulan">
     <div class="card-header bg-white border-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
             <h5 class="mb-0">Pengumpulan Siswa</h5>
-            <div class="text-muted small">Klik Beri Nilai untuk menyimpan skor dan umpan balik.</div>
+            <div class="text-muted small">
+                @if ($filter)
+                    Menampilkan: {{ $statFilters[$filter][0] }} ({{ $rows->count() }} dari {{ $students->count() }} siswa)
+                @else
+                    Yang belum dinilai ditampilkan paling atas.
+                @endif
+            </div>
         </div>
-        <span class="badge text-bg-light">{{ $students->count() }} siswa</span>
+        @if ($filter)
+            <a href="{{ route('teacher.assignments.show', $assignment) }}#pengumpulan" class="btn btn-sm btn-light">
+                <i class="bi bi-x-lg me-1" aria-hidden="true"></i> Tampilkan semua
+            </a>
+        @else
+            <span class="badge text-bg-light">{{ $students->count() }} siswa</span>
+        @endif
     </div>
     <div class="card-body">
         @if ($students->isEmpty())
             <div class="text-center text-muted py-4">
                 <i class="bi bi-person-x fs-1" aria-hidden="true"></i>
                 <p class="mt-2 mb-0">Belum ada siswa di kelas ini.</p>
+            </div>
+        @elseif ($rows->isEmpty())
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-funnel fs-1" aria-hidden="true"></i>
+                <p class="mt-2 mb-0">Tidak ada siswa dengan status ini.</p>
             </div>
         @else
             <div class="table-responsive">
@@ -145,8 +150,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($students->sortBy(fn ($student) => $student->user?->name) as $student)
-                            @php($submission = $submissions->get($student->user_id))
+                        @foreach ($rows as ['student' => $student, 'submission' => $submission])
                             <tr>
                                 <td>
                                     <div class="fw-semibold text-break">{{ $student->user?->name ?? 'Tanpa Nama' }}</div>
@@ -188,10 +192,14 @@
                                                     <i class="bi bi-download" aria-hidden="true"></i>
                                                 </a>
                                             @endif
-                                            <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="collapse"
+                                            <button @class(['btn btn-sm', 'btn-primary' => ! $submission->isGraded(), 'btn-outline-secondary' => $submission->isGraded()]) type="button" data-bs-toggle="collapse"
                                                     data-bs-target="#grade-{{ $submission->id }}" aria-expanded="false"
                                                     aria-controls="grade-{{ $submission->id }}">
-                                                <i class="bi bi-award me-1" aria-hidden="true"></i> Beri Nilai
+                                                @if ($submission->isGraded())
+                                                    <i class="bi bi-pencil me-1" aria-hidden="true"></i> Ubah Nilai
+                                                @else
+                                                    <i class="bi bi-award me-1" aria-hidden="true"></i> Beri Nilai
+                                                @endif
                                             </button>
                                         </div>
                                     @else
@@ -214,6 +222,9 @@
                                                     @csrf
                                                     @method('PUT')
                                                     <input type="hidden" name="submission_id" value="{{ $submission->id }}">
+                                                    @if ($filter)
+                                                        <input type="hidden" name="return_status" value="{{ $filter }}">
+                                                    @endif
                                                     <div class="row g-2 align-items-end">
                                                         <div class="col-md-2">
                                                             <label class="form-label" for="score-{{ $submission->id }}">Nilai (0–{{ $assignment->max_score }})</label>

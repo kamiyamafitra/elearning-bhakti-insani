@@ -79,6 +79,21 @@ class LearningMaterial extends Model
         return filled($this->external_url);
     }
 
+    /**
+     * What kind of material this is, for a short badge: the file type ("PDF", "DOCX"),
+     * "Tautan" for a link-only material, or "Teks" when it is just the written description.
+     */
+    public function kindLabel(): string
+    {
+        if ($this->hasFile()) {
+            $extension = pathinfo($this->file_original_name ?: $this->file_path, PATHINFO_EXTENSION);
+
+            return $extension !== '' ? strtoupper($extension) : 'Berkas';
+        }
+
+        return $this->hasExternalUrl() ? 'Tautan' : 'Teks';
+    }
+
     public function readableFileSize(): string
     {
         $bytes = (int) $this->file_size;

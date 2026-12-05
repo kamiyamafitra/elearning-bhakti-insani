@@ -1,6 +1,8 @@
 @extends('admin.layouts.dashboard')
 
 @section('title', 'Detail Kelas')
+@section('page-title', 'Detail Kelas')
+@section('page-description', 'Informasi lengkap data kelas.')
 
 @section('content')
 <div class="mb-4">

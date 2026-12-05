@@ -13,21 +13,28 @@
     </a>
 </div>
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        <form class="admin-form" method="POST" action="{{ route('admin.academic-years.update', $academicYear) }}">
-            @csrf
-            @method('PUT')
+<div class="row g-4 align-items-start form-layout">
+    <div class="col-xl-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form class="admin-form" method="POST" action="{{ route('admin.academic-years.update', $academicYear) }}">
+                    @csrf
+                    @method('PUT')
 
-            @include('admin.academic-years.partials.form-fields', ['academicYear' => $academicYear])
+                    @include('admin.academic-years.partials.form-fields', ['academicYear' => $academicYear])
 
-            <div class="admin-form__actions">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-check2-circle me-1" aria-hidden="true"></i> Simpan Perubahan
-                </button>
-                <a href="{{ route('admin.academic-years.index') }}" class="btn btn-outline-secondary">Batal</a>
+                    <div class="admin-form__actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i> Simpan Perubahan
+                        </button>
+                        <a href="{{ route('admin.academic-years.index') }}" class="btn btn-outline-secondary">Batal</a>
+                    </div>
+                </form>
             </div>
-        </form>
+        </div>
+    </div>
+    <div class="col-xl-4 form-layout__aside">
+        @include('admin.academic-years.partials.tips')
     </div>
 </div>
 @endsection

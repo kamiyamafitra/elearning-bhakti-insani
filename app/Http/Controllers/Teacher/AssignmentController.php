@@ -25,6 +25,9 @@ class AssignmentController extends Controller
 {
     use StoresLmsFiles;
 
+    /** Ways the submission list on an assignment page can be narrowed (?status=...). */
+    public const SUBMISSION_FILTERS = ['submitted', 'not_submitted', 'late', 'pending', 'graded'];
+
     public function create(Request $request, Subject $subject): View
     {
         $classes = $this->teacherClasses((int) $request->user()->id, (int) $subject->id);
@@ -97,7 +100,7 @@ class AssignmentController extends Controller
         return $this->redirectToAssignments($subject, 'Tugas berhasil dibuat.');
     }
 
-    public function show(Assignment $assignment): View
+    public function show(Request $request, Assignment $assignment): View
     {
         $this->authorize('view', $assignment);
 
@@ -126,10 +129,30 @@ class AssignmentController extends Controller
             'late' => $submissions->filter(fn (AssignmentSubmission $submission) => $submission->statusKey() === AssignmentSubmission::STATUS_LATE)->count(),
         ];
 
+        $filter = in_array($request->query('status'), self::SUBMISSION_FILTERS, true) ? $request->query('status') : null;
+
+        // Work waiting for a grade comes first, then graded work, then students who have not submitted.
+        $rows = $students
+            ->map(fn ($student) => ['student' => $student, 'submission' => $submissions->get($student->user_id)])
+            ->filter(fn (array $row) => match ($filter) {
+                'submitted' => $row['submission'] !== null,
+                'not_submitted' => $row['submission'] === null,
+                'late' => $row['submission']?->statusKey() === AssignmentSubmission::STATUS_LATE,
+                'pending' => $row['submission'] !== null && ! $row['submission']->isGraded(),
+                'graded' => (bool) $row['submission']?->isGraded(),
+                default => true,
+            })
+            ->sortBy([
+                fn (array $a, array $b) => $this->gradingRank($a['submission']) <=> $this->gradingRank($b['submission']),
+                fn (array $a, array $b) => strcasecmp($a['student']->user?->name ?? '', $b['student']->user?->name ?? ''),
+            ])
+            ->values();
+
         return view('teacher.assignments.show', [
             'assignment' => $assignment,
             'students' => $students,
-            'submissions' => $submissions,
+            'rows' => $rows,
+            'filter' => $filter,
             'stats' => $stats,
         ]);
     }
@@ -271,9 +294,23 @@ class AssignmentController extends Controller
             ]);
         });
 
+        $filter = $request->input('return_status');
+
         return redirect()
-            ->route('teacher.assignments.show', $assignment)
+            ->route('teacher.assignments.show', array_filter([
+                'assignment' => $assignment,
+                'status' => in_array($filter, self::SUBMISSION_FILTERS, true) ? $filter : null,
+            ]))
             ->with('success', 'Nilai dan umpan balik berhasil disimpan.');
+    }
+
+    private function gradingRank(?AssignmentSubmission $submission): int
+    {
+        return match (true) {
+            $submission === null => 2,
+            $submission->isGraded() => 1,
+            default => 0,
+        };
     }
 
     /**

@@ -118,7 +118,7 @@ class DirectoryIndexTest extends TestCase
         $response->assertDontSee('Bunga Lestari');
     }
 
-    public function test_student_index_shows_five_per_page_by_default_and_the_limit_can_be_changed_in_steps_of_five(): void
+    public function test_student_index_shows_fifteen_per_page_by_default_and_the_limit_can_be_changed_in_steps_of_five(): void
     {
         foreach (range(1, 23) as $number) {
             $this->createStudent("Siswa {$number}", "siswa{$number}@example.com");
@@ -128,17 +128,20 @@ class DirectoryIndexTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.students.index'))
             ->assertOk()
-            ->assertViewHas('students', fn ($students) => $students->count() === 5 && $students->lastPage() === 5)
-            ->assertSee('Menampilkan 1–5 dari 23 siswa');
+            ->assertViewHas('students', fn ($students) => $students->count() === 15 && $students->lastPage() === 2)
+            ->assertSee('Menampilkan 1–15 dari 23 siswa')
+            // The count is already in the page-size bar, so the pager does not repeat it (in English or otherwise).
+            ->assertDontSee('Showing')
+            ->assertDontSee('results');
 
-        $this->actingAs($admin)->get(route('admin.students.index', ['per_page' => 15, 'page' => 2]))
-            ->assertViewHas('students', fn ($students) => $students->count() === 8 && $students->lastPage() === 2)
-            ->assertSee('Menampilkan 16–23 dari 23 siswa')
-            ->assertSee('per_page=15', false);
+        $this->actingAs($admin)->get(route('admin.students.index', ['per_page' => 5, 'page' => 2]))
+            ->assertViewHas('students', fn ($students) => $students->count() === 5 && $students->lastPage() === 5)
+            ->assertSee('Menampilkan 6–10 dari 23 siswa')
+            ->assertSee('per_page=5', false);
 
         foreach ([7, 0, 500, 'abc'] as $invalid) {
             $this->actingAs($admin)->get(route('admin.students.index', ['per_page' => $invalid]))
-                ->assertViewHas('perPage', 5);
+                ->assertViewHas('perPage', 15);
         }
     }
 
@@ -151,8 +154,8 @@ class DirectoryIndexTest extends TestCase
         $admin = $this->admin();
 
         $this->actingAs($admin)->get(route('admin.teachers.index'))
-            ->assertViewHas('teachers', fn ($teachers) => $teachers->count() === 5 && $teachers->lastPage() === 3)
-            ->assertSee('Menampilkan 1–5 dari 12 guru');
+            ->assertViewHas('teachers', fn ($teachers) => $teachers->count() === 12 && $teachers->lastPage() === 1)
+            ->assertSee('Menampilkan 1–12 dari 12 guru');
 
         $this->actingAs($admin)->get(route('admin.teachers.index', ['per_page' => 10, 'q' => 'Guru']))
             ->assertViewHas('teachers', fn ($teachers) => $teachers->count() === 10 && $teachers->lastPage() === 2)

@@ -33,10 +33,10 @@
                     <label class="form-label" for="image">Gambar <span class="text-muted">(opsional)</span></label>
                     @if ($question->image_path)
                         <div class="mb-2">
-                            <img src="{{ route('teacher.quizzes.questions.image', [$quiz, $question]) }}" alt="Gambar soal saat ini" class="img-fluid rounded" style="max-height: 200px;">
+                            @include('images._zoomable', ['url' => route('teacher.quizzes.questions.image', [$quiz, $question]), 'alt' => 'Gambar soal saat ini', 'class' => 'rounded', 'size' => $question->imageSize(), 'maxHeight' => 200, 'loading' => 'eager'])
                         </div>
                     @endif
-                    <input type="file" id="image" name="image" class="form-control @error('image') is-invalid @enderror" accept=".png,.jpg,.jpeg,.webp">
+                    <input type="file" id="image" name="image" class="form-control @error('image') is-invalid @enderror" accept=".png,.jpg,.jpeg,.webp" data-max-kilobytes="{{ \App\Http\Requests\StoreQuizQuestionsRequest::MAX_IMAGE_KILOBYTES }}">
                     @error('image')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -45,7 +45,7 @@
                     <div>
                         <button type="button" class="btn btn-sm btn-light mt-2 d-none" id="clearImage">Batalkan gambar ini</button>
                     </div>
-                    <div class="form-text">PNG, JPG, atau WEBP, maksimal 2 MB.</div>
+                    <div class="form-text">PNG, JPG, atau WEBP, maksimal 2 MB. Foto yang lebih besar diperkecil otomatis.</div>
                     @if ($question->image_path)
                         <div class="form-check mt-2">
                             <input type="checkbox" id="remove_image" name="remove_image" value="1" class="form-check-input">
@@ -59,9 +59,9 @@
 
                     @foreach (range(0, \App\Models\QuizQuestion::MAX_OPTIONS - 1) as $index)
                         <div class="input-group mb-2">
-                            <div class="input-group-text">
+                            <label class="input-group-text input-group-radio">
                                 <input type="radio" name="correct_option" value="{{ $index }}" class="form-check-input mt-0" aria-label="Tandai pilihan {{ chr(65 + $index) }} sebagai jawaban benar" @checked((string) $selectedCorrect === (string) $index)>
-                            </div>
+                            </label>
                             <span class="input-group-text">{{ chr(65 + $index) }}</span>
                             <input type="text" name="options[{{ $index }}]" class="form-control" value="{{ old("options.{$index}", $optionTexts[$index] ?? '') }}" maxlength="1000" aria-label="Pilihan {{ chr(65 + $index) }}">
                         </div>

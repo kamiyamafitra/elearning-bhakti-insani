@@ -685,6 +685,95 @@ class LmsStudentTest extends TestCase
             ->assertViewHas('latestGrade', 85);
     }
 
+    public function test_student_dashboard_lists_unsubmitted_tasks_most_urgent_first(): void
+    {
+        $this->travelTo(now()->setTime(10, 0));
+
+        $teacher = $this->makeTeacher('Tatang Surtaman');
+        $class = $this->makeClass('10 PPLG');
+        $subject = $this->makeSubject('Bahasa Jepang', 'BJPN');
+        $student = $this->makeStudent($class, 'Mulyadi', '32587389573');
+        $this->assignTeacher($teacher, $class, $subject);
+
+        $this->makeAssignment($subject, $class, $teacher, ['title' => 'Tugas Minggu Depan', 'due_at' => now()->addDays(5)]);
+        $this->makeAssignment($subject, $class, $teacher, ['title' => 'Tugas Besok', 'due_at' => now()->addDay()->setTime(23, 59)]);
+        $this->makeAssignment($subject, $class, $teacher, ['title' => 'Tugas Terlewat', 'due_at' => now()->subDays(2)]);
+        $done = $this->makeAssignment($subject, $class, $teacher, ['title' => 'Tugas Sudah Dikumpulkan', 'due_at' => now()->addDay()]);
+        $this->makeSubmission($done, $student);
+
+        $this->actingAs($student)
+            ->get(route('student.dashboard'))
+            ->assertOk()
+            ->assertSeeInOrder(['Tugas Mendatang', 'Tugas Terlewat', 'Terlambat 2 hari', 'Tugas Besok', 'Besok, 23:59', 'Tugas Minggu Depan', '5 hari lagi'])
+            ->assertDontSee('Tugas Sudah Dikumpulkan');
+    }
+
+    public function test_student_dashboard_shows_an_empty_state_when_nothing_is_due(): void
+    {
+        $class = $this->makeClass('10 PPLG');
+        $student = $this->makeStudent($class, 'Mulyadi', '32587389573');
+
+        $this->actingAs($student)
+            ->get(route('student.dashboard'))
+            ->assertOk()
+            ->assertSee('Tidak ada tugas yang menunggu.');
+    }
+
+    public function test_subject_cards_count_materials_and_unfinished_tasks_for_the_student(): void
+    {
+        $teacher = $this->makeTeacher('Tatang Surtaman');
+        $class = $this->makeClass('10 PPLG');
+        $otherClass = $this->makeClass('11 PPLG');
+        $subject = $this->makeSubject('Bahasa Jepang', 'BJPN');
+        $student = $this->makeStudent($class, 'Mulyadi', '32587389573');
+        $this->assignTeacher($teacher, $class, $subject);
+
+        $this->makeMaterial($subject, $class, $teacher);
+        $this->makeMaterial($subject, $class, $teacher, ['title' => 'Materi Kedua']);
+        $this->makeMaterial($subject, $class, $teacher, ['title' => 'Draf', 'is_published' => false]);
+        $this->makeMaterial($subject, $otherClass, $teacher, ['title' => 'Kelas Lain']);
+
+        $this->makeAssignment($subject, $class, $teacher, ['title' => 'Belum']);
+        $done = $this->makeAssignment($subject, $class, $teacher, ['title' => 'Sudah']);
+        $this->makeSubmission($done, $student);
+
+        $this->actingAs($student)
+            ->get(route('student.subjects.index'))
+            ->assertOk()
+            ->assertSee('2 materi')
+            ->assertSee('1 tugas belum dikerjakan');
+    }
+
+    public function test_subject_page_lists_unfinished_tasks_above_the_tabs_and_labels_material_types(): void
+    {
+        $teacher = $this->makeTeacher('Tatang Surtaman');
+        $class = $this->makeClass('10 PPLG');
+        $subject = $this->makeSubject('Bahasa Jepang', 'BJPN');
+        $student = $this->makeStudent($class, 'Mulyadi', '32587389573');
+        $this->assignTeacher($teacher, $class, $subject);
+
+        $this->makeAssignment($subject, $class, $teacher, ['title' => 'Tugas Menunggu', 'due_at' => now()->addDays(3)]);
+        $done = $this->makeAssignment($subject, $class, $teacher, ['title' => 'Tugas Selesai']);
+        $this->makeSubmission($done, $student);
+
+        $this->makeMaterial($subject, $class, $teacher, ['title' => 'Modul PDF', 'file_path' => 'materials/modul.pdf', 'file_original_name' => 'modul.pdf']);
+        $this->makeMaterial($subject, $class, $teacher, ['title' => 'Video Referensi', 'external_url' => 'https://example.com/video']);
+
+        $response = $this->actingAs($student)
+            ->get(route('student.subjects.show', ['subject' => $subject, 'tab' => 'materials']));
+
+        $response->assertOk()
+            ->assertSeeInOrder(['Tugas Belum Dikerjakan', 'Tugas Menunggu', '3 hari lagi', 'Modul PDF'])
+            ->assertSee('Tautan')
+            ->assertSee('Buka Tautan')
+            ->assertDontSee('Buka Materi');
+
+        $response->assertSee('<span class="badge text-bg-light">PDF</span>', false);
+
+        // A task already handed in is not listed as waiting.
+        $response->assertDontSee('Tugas Selesai');
+    }
+
     public function test_invalid_submission_file_type_is_rejected(): void
     {
         $teacher = $this->makeTeacher('Tatang Surtaman');

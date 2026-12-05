@@ -10,7 +10,7 @@
     $searchPlaceholder = $searchPlaceholder ?? 'Cari nama atau kode mata pelajaran...';
 @endphp
 
-<form method="GET" action="{{ $action }}" class="subjects-toolbar" role="search">
+<form method="GET" action="{{ $action }}" class="subjects-toolbar" role="search" data-auto-submit>
     <div class="subjects-search">
         <i class="bi bi-search" aria-hidden="true"></i>
         <input
@@ -52,7 +52,7 @@
         </select>
     </div>
 
-    <button class="btn btn-primary subjects-toolbar__button" type="submit">
+    <button class="btn btn-primary subjects-toolbar__button" type="submit" data-auto-submit-button>
         <i class="bi bi-funnel me-1" aria-hidden="true"></i>
         Terapkan
     </button>
