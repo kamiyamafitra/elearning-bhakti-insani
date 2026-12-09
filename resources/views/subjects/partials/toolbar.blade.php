@@ -7,7 +7,7 @@
     $hasActiveFilters = filled($search)
         || ($hasFilter && filled($filterValue ?? null))
         || $sort !== $defaultSort;
-    $searchPlaceholder = $searchPlaceholder ?? 'Cari nama atau kode mata pelajaran...';
+    $searchPlaceholder = $searchPlaceholder ?? 'Cari nama atau kode mapel...';
 @endphp
 
 <form method="GET" action="{{ $action }}" class="subjects-toolbar" role="search" data-auto-submit>

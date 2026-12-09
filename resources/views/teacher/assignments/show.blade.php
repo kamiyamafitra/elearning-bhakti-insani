@@ -9,25 +9,29 @@
     <a href="{{ route('teacher.subjects.show', ['subject' => $assignment->subject, 'tab' => 'assignments']) }}#tugas" class="btn btn-light">
         <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Kembali ke {{ $assignment->subject?->name ?? 'Mata Pelajaran' }}
     </a>
-    <a href="{{ route('teacher.assignments.edit', $assignment) }}" class="btn btn-outline-primary">
-        <i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Edit Tugas
-    </a>
-    <div class="dropdown ms-auto">
-        <button class="btn btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Aksi lain untuk tugas ini" title="Aksi lain">
-            <i class="bi bi-three-dots" aria-hidden="true"></i>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end">
-            <li>
-                <form method="POST" action="{{ route('teacher.assignments.destroy', $assignment) }}"
-                      onsubmit="return confirm('Hapus tugas ini beserta seluruh pengumpulan siswa? Tindakan ini tidak dapat dibatalkan.');">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="dropdown-item text-danger">
-                        <i class="bi bi-trash me-2" aria-hidden="true"></i> Hapus Tugas
-                    </button>
-                </form>
-            </li>
-        </ul>
+    {{-- Edit and "more" wrap as one group: on a phone they share the second row instead of
+         leaving the "more" button alone on a third. --}}
+    <div class="d-flex flex-grow-1 gap-2">
+        <a href="{{ route('teacher.assignments.edit', $assignment) }}" class="btn btn-outline-primary">
+            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Edit Tugas
+        </a>
+        <div class="dropdown ms-auto">
+            <button class="btn btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Aksi lain untuk tugas ini" title="Aksi lain">
+                <i class="bi bi-three-dots" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <form method="POST" action="{{ route('teacher.assignments.destroy', $assignment) }}"
+                          onsubmit="return confirm('Hapus tugas ini beserta seluruh pengumpulan siswa? Tindakan ini tidak dapat dibatalkan.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i class="bi bi-trash me-2" aria-hidden="true"></i> Hapus Tugas
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
     </div>
 </div>
 
@@ -41,18 +45,20 @@
                         {{ $assignment->isPublished() ? 'Dipublikasikan' : 'Draf' }}
                     </span>
                 </div>
-                <div class="text-muted">
-                    {{ $assignment->subject?->name ?? '-' }}
-                    &middot; {{ $assignment->class?->name ?? '-' }}
-                    &middot; Dibuat {{ $assignment->created_at?->format('d-m-Y H:i') ?? '-' }}
-                </div>
+                <div class="text-muted">{{ $assignment->subject?->name ?? '-' }}</div>
             </div>
-            <div class="text-end">
-                <div class="text-muted small">Deadline</div>
-                <div class="fw-semibold {{ $assignment->isPastDue() ? 'text-danger' : '' }}">
-                    {{ $assignment->due_at?->format('d-m-Y H:i') ?? '-' }}
+            <div class="d-flex flex-wrap gap-4 text-sm-end">
+                <div>
+                    <div class="text-muted small">Dibuat</div>
+                    <div class="fw-semibold">{{ $assignment->created_at?->format('d-m-Y H:i') ?? '-' }}</div>
                 </div>
-                <div class="text-muted small">Skor maksimal {{ $assignment->max_score }}</div>
+                <div>
+                    <div class="text-muted small">Deadline</div>
+                    <div class="fw-semibold {{ $assignment->isPastDue() ? 'text-danger' : '' }}">
+                        {{ $assignment->due_at?->format('d-m-Y H:i') ?? '-' }}
+                    </div>
+                    <div class="text-muted small">Skor maksimal {{ $assignment->max_score }}</div>
+                </div>
             </div>
         </div>
 

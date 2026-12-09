@@ -2071,6 +2071,125 @@ small,
     .app-sidebar.offcanvas-lg {
         --bs-offcanvas-width: 272px;
     }
+
+    /* Student menu as a bottom sheet: as tall as its links (up to 85% of the screen), rounded top
+       corners and a grab handle, sitting over the bottom bar it was opened from. */
+    .app-sidebar.offcanvas-lg.offcanvas-bottom {
+        --bs-offcanvas-height: auto;
+        max-height: 85vh;
+        padding-bottom: env(safe-area-inset-bottom);
+        border-right: 0;
+        border-top: 1px solid var(--ui-border);
+        border-radius: 1.25rem 1.25rem 0 0;
+        overflow-y: auto;
+    }
+
+    .app-sidebar.offcanvas-bottom .app-sidebar__brand {
+        padding-top: 1.35rem;
+    }
+
+    .app-sidebar.offcanvas-bottom .app-sidebar__brand::before {
+        content: "";
+        position: absolute;
+        top: 0.5rem;
+        left: 50%;
+        width: 2.5rem;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--ui-border);
+        transform: translateX(-50%);
+    }
+
+    .app-sidebar.offcanvas-bottom .app-sidebar__nav {
+        padding-bottom: 1rem;
+    }
+
+    /* In the sheet the menu is an app launcher: 4 columns, each link an icon in a rounded square
+       with a short name under it. The full name stays readable to screen readers. */
+    .app-sidebar.offcanvas-bottom .nav {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.9rem 0.25rem;
+        padding-top: 0.25rem;
+    }
+
+    .app-sidebar.offcanvas-bottom .nav-link {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 0.4rem;
+        padding: 0.25rem 0.1rem;
+        border-radius: 14px;
+        background: transparent;
+        box-shadow: none;
+        font-size: 0.75rem;
+        line-height: 1.2;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .app-sidebar.offcanvas-bottom .nav-link:hover,
+    .app-sidebar.offcanvas-bottom .nav-link.active {
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .app-sidebar.offcanvas-bottom .nav-link i {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        border: 1px solid var(--ui-border);
+        border-radius: 15px;
+        background: var(--ui-surface-muted);
+        color: var(--ui-text-secondary);
+        font-size: 1.35rem;
+    }
+
+    .app-sidebar.offcanvas-bottom .nav-link.active i {
+        border-color: rgb(var(--ui-primary-rgb) / 0.45);
+        background: var(--ui-gradient-soft);
+        color: var(--ui-primary-fg);
+    }
+
+    .app-sidebar.offcanvas-bottom .nav-link__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    /* Names stay on one line; the longest (Pengumuman) may run a few pixels into the column gap. */
+    .app-sidebar.offcanvas-bottom .nav-link__short {
+        display: block;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 359.98px) {
+        .app-sidebar.offcanvas-bottom .nav-link {
+            font-size: 0.7rem;
+        }
+    }
+
+    /* The side accent bar belongs to the list layout; the active icon square is tinted instead. */
+    .app-sidebar.offcanvas-bottom .nav-link.active::before {
+        content: none;
+    }
+
+    /* New-announcement counter sits on the icon square's top-right corner. */
+    .app-sidebar.offcanvas-bottom .nav-link .badge {
+        position: absolute;
+        top: -0.1rem;
+        left: calc(50% + 0.9rem);
+        margin: 0 !important;
+    }
+}
+
+/* Short names are only shown in the phone menu sheet. */
+.nav-link__short {
+    display: none;
 }
 
 .app-sidebar__brand {
@@ -3214,6 +3333,18 @@ small,
         font-size: 1.2rem;
     }
 
+    /* Three stat cards side by side on a phone: tighter padding so each narrow card still fits
+       its icon, label and number. */
+    .card-body.stat-card--compact:has(> .stat-icon) {
+        gap: 0.4rem !important;
+        padding: 0.75rem;
+    }
+
+    .stat-card--compact .text-muted.small {
+        font-size: 0.78rem;
+        line-height: 1.3;
+    }
+
     /* Tables scroll sideways instead of squeezing every word onto its own line. */
     .table-responsive th,
     .table-responsive td {
@@ -3236,6 +3367,23 @@ small,
 
     .nav-tabs .nav-link {
         white-space: nowrap;
+    }
+
+    /* Scroll hint: the edge with more tabs behind it fades out, so a cut-off tab reads as
+       "swipe for more" rather than broken text. app.js sets the classes from the scroll position. */
+    .nav-tabs.is-scroll-start {
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    }
+
+    .nav-tabs.is-scroll-end {
+        -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+        mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+    }
+
+    .nav-tabs.is-scroll-middle {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+        mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
     }
 }
 
@@ -3869,6 +4017,25 @@ a.card:hover,
     letter-spacing: -0.03em;
 }
 
+/* Phones: the free-wrapping row put three items on the first line and two on the second, so the
+   columns never lined up. The final score gets its own row; the four details sit in a 2×2 grid
+   that shares one set of columns. */
+@media (max-width: 575.98px) {
+    .report-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 0.9rem 1rem;
+        padding: 1rem;
+    }
+
+    .report-summary__final {
+        grid-column: 1 / -1;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px solid var(--ui-border);
+    }
+}
+
 /* Tables ----------------------------------------------------------------- */
 
 .table {
@@ -4493,6 +4660,14 @@ a.card:hover,
     /* break-word, not anywhere: a table still sizes the column to the badge's longest word
        ("Opsional" no longer splits into "Opsi / onal"), and only a word wider than the box breaks. */
     overflow-wrap: break-word;
+    /* A wrapped badge reads like the text beside it (left-aligned), not as a centred block. */
+    text-align: start;
+}
+
+/* Short fixed-width badges (grade letters, notification counts) stay centred in their box. */
+.predicate-badge,
+.nav-link .badge {
+    text-align: center;
 }
 
 /* Row actions in admin tables: delete is an outline button set a little apart, so it reads as the
@@ -4591,9 +4766,27 @@ a.card:hover,
     color: var(--ui-text);
 }
 
+.app-bottom-nav__item {
+    position: relative;
+}
+
 .app-bottom-nav__item.is-active {
     color: var(--ui-primary-text);
     font-weight: 700;
+}
+
+/* A short accent line on the bar's top edge marks the page you're on, so the active tab reads at a
+   glance and not only by its colour. */
+.app-bottom-nav__item.is-active::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    width: 2.25rem;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--ui-primary);
+    transform: translateX(-50%);
 }
 
 .app-bottom-nav__item:focus-visible {
@@ -4616,6 +4809,13 @@ a.card:hover,
     border: 2px solid var(--ui-surface);
     border-radius: 50%;
     background: var(--ui-danger-solid);
+}
+
+/* When the bottom bar is shown, its "Lainnya" button opens the full menu, so the top-bar menu
+   button would only be a second way to the same place. Pages without the bar (teacher, admin,
+   a student taking a quiz) keep it. */
+body:has(.app-bottom-nav) .app-topbar__toggle[data-bs-toggle="offcanvas"] {
+    display: none;
 }
 
 @media (max-width: 991.98px) {
@@ -4676,6 +4876,8 @@ a.card:hover,
         box-shadow: none;
         text-align: left !important;
         white-space: normal;
+        /* Long unbroken values (emails, URLs) wrap instead of pushing the card past the screen. */
+        overflow-wrap: anywhere;
     }
 
     .table-stack > tbody > tr > [data-label]::before {

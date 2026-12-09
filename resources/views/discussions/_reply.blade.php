@@ -35,8 +35,12 @@
                     <form method="POST" action="{{ route("{$routePrefix}.replies.best", [$discussion, $reply]) }}">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="btn btn-sm btn-outline-success">
-                            {{ $reply->is_best ? 'Batalkan Jawaban Terbaik' : 'Tandai Jawaban Terbaik' }}
+                        {{-- Short label on phones so Balas / Terbaik / Hapus stay on one row, even in an
+                             indented reply; screen readers always get the full label. --}}
+                        <button type="submit" class="btn btn-sm btn-outline-success"
+                                aria-label="{{ $reply->is_best ? 'Batalkan Jawaban Terbaik' : 'Tandai Jawaban Terbaik' }}">
+                            <span class="d-none d-sm-inline">{{ $reply->is_best ? 'Batalkan Jawaban Terbaik' : 'Tandai Jawaban Terbaik' }}</span>
+                            <span class="d-sm-none">{{ $reply->is_best ? 'Batalkan Terbaik' : 'Tandai Terbaik' }}</span>
                         </button>
                     </form>
                 @endcan

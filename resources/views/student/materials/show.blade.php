@@ -18,11 +18,10 @@
                 <h2 class="h4 mb-2 text-break">{{ $material->title }}</h2>
                 <div class="text-muted">
                     {{ $material->subject?->name ?? $subject->name }}
-                    &middot; {{ $material->class?->name ?? '-' }}
                     &middot; {{ $material->teacher?->name ?? 'Guru' }}
                 </div>
             </div>
-            <div class="text-end">
+            <div class="text-sm-end">
                 <div class="text-muted small">Dipublikasikan</div>
                 <div class="fw-semibold">{{ $material->published_at?->format('d-m-Y H:i') ?? '-' }}</div>
             </div>

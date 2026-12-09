@@ -36,16 +36,21 @@
                 </div>
                 <div class="text-muted">
                     {{ $assignment->subject?->name ?? $subject->name }}
-                    &middot; {{ $assignment->class?->name ?? '-' }}
                     &middot; {{ $assignment->teacher?->name ?? 'Guru' }}
                 </div>
             </div>
-            <div class="text-end">
-                <div class="text-muted small">Deadline</div>
-                <div class="fw-semibold {{ $assignment->isPastDue() ? 'text-danger' : '' }}">
-                    {{ $assignment->due_at?->format('d-m-Y H:i') ?? '-' }}
+            <div class="d-flex flex-wrap gap-4 text-sm-end">
+                <div>
+                    <div class="text-muted small">Dibuat</div>
+                    <div class="fw-semibold">{{ $assignment->created_at?->format('d-m-Y H:i') ?? '-' }}</div>
                 </div>
-                <div class="text-muted small">Skor maksimal {{ $assignment->max_score }}</div>
+                <div>
+                    <div class="text-muted small">Deadline</div>
+                    <div class="fw-semibold {{ $assignment->isPastDue() ? 'text-danger' : '' }}">
+                        {{ $assignment->due_at?->format('d-m-Y H:i') ?? '-' }}
+                    </div>
+                    <div class="text-muted small">Skor maksimal {{ $assignment->max_score }}</div>
+                </div>
             </div>
         </div>
 

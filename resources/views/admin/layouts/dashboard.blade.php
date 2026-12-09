@@ -4,7 +4,7 @@
 @php
     $menuSections = [
         'Utama' => [
-            ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'bi-speedometer2', 'label' => 'Dashboard'],
+            ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'bi-house', 'label' => 'Dashboard'],
         ],
         'Data Master' => [
             ['route' => 'admin.students.index', 'active' => 'admin.students.*', 'icon' => 'bi-person-badge', 'label' => 'Data Siswa'],

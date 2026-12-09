@@ -84,7 +84,7 @@
         <div class="card card-dashboard h-100">
             <div class="card-body d-flex align-items-center gap-3">
                 <div class="stat-icon">
-                    <i class="bi bi-journal-code fs-4"></i>
+                    <i class="bi bi-journal-bookmark fs-4"></i>
                 </div>
                 <div>
                     <div class="text-muted small">Mata Pelajaran</div>
@@ -146,7 +146,7 @@
             <div class="card-body">
                 @if ($subjects->isEmpty())
                     <div class="text-center text-muted py-4">
-                        <i class="bi bi-journal-code fs-1" aria-hidden="true"></i>
+                        <i class="bi bi-journal-bookmark fs-1" aria-hidden="true"></i>
                         <p class="mt-2 mb-0">Belum ada mata pelajaran yang terdaftar untuk kelas Anda.</p>
                     </div>
                 @else

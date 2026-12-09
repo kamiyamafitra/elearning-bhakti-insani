@@ -172,7 +172,7 @@
                                     &middot; {{ $submission->assignment?->class?->name ?? '-' }}
                                 </div>
                             </div>
-                            <div class="text-end flex-shrink-0">
+                            <div class="text-sm-end flex-shrink-0">
                                 <span class="badge {{ $submission->statusBadgeClass() }}">{{ $submission->statusLabel() }}</span>
                                 <div class="text-muted small mt-1">{{ $submission->submitted_at?->format('d-m-Y H:i') ?? '-' }}</div>
                             </div>

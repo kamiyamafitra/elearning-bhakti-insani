@@ -117,7 +117,7 @@
                                     name="username"
                                     class="form-control @error('username') is-invalid @enderror"
                                     value="{{ old('username') }}"
-                                    placeholder="Masukkan NIS, NIP, atau username administrator"
+                                    placeholder="NIS, NIP, atau username admin"
                                     autocomplete="username"
                                     maxlength="255"
                                     required

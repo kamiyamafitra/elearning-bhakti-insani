@@ -6,9 +6,9 @@
 
 @section('content')
 <div class="row g-3 mb-4">
-    <div class="col-md-6 col-xl-4">
+    <div class="col-4">
         <div class="card card-dashboard h-100">
-            <div class="card-body d-flex align-items-center gap-3">
+            <div class="card-body d-flex align-items-center gap-3 stat-card--compact">
                 <div class="stat-icon">
                     <i class="bi bi-patch-question fs-4"></i>
                 </div>
@@ -19,9 +19,9 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-xl-4">
+    <div class="col-4">
         <div class="card card-dashboard h-100">
-            <div class="card-body d-flex align-items-center gap-3">
+            <div class="card-body d-flex align-items-center gap-3 stat-card--compact">
                 <div class="stat-icon">
                     <i class="bi bi-journal-bookmark fs-4"></i>
                 </div>
@@ -32,9 +32,9 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-xl-4">
+    <div class="col-4">
         <div class="card card-dashboard h-100">
-            <div class="card-body d-flex align-items-center gap-3">
+            <div class="card-body d-flex align-items-center gap-3 stat-card--compact">
                 <div class="stat-icon">
                     <i class="bi bi-check2-circle fs-4"></i>
                 </div>

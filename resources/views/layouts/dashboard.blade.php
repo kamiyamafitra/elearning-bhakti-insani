@@ -32,7 +32,7 @@
     <a class="skip-link" href="#main-content">Langsung ke isi halaman</a>
 
     <div class="app-shell">
-        <aside class="app-sidebar offcanvas-lg offcanvas-start" id="sidebarMenu" tabindex="-1" aria-label="Menu navigasi">
+        <aside class="app-sidebar offcanvas-lg offcanvas-@yield('sidebar-placement', 'start')" id="sidebarMenu" tabindex="-1" aria-label="Menu navigasi">
             <div class="app-sidebar__brand">
                 <a href="{{ route($dashboardRoute) }}" class="app-brand">
                     <span class="app-brand__logo" aria-hidden="true"><img src="{{ $school->logoUrl() }}" alt=""></span>

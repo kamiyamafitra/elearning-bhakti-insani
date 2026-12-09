@@ -4,7 +4,7 @@
 <ul class="nav flex-column">
     <li class="nav-item">
         <a class="nav-link {{ request()->routeIs('teacher.dashboard') ? 'active' : '' }}" href="{{ route('teacher.dashboard') }}" @if (request()->routeIs('teacher.dashboard')) aria-current="page" @endif>
-            <i class="bi bi-speedometer2" aria-hidden="true"></i> <span class="nav-link__label">Dashboard</span>
+            <i class="bi bi-house" aria-hidden="true"></i> <span class="nav-link__label">Dashboard</span>
         </a>
     </li>
     <li class="nav-item">

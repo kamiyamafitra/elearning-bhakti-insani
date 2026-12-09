@@ -1,41 +1,44 @@
 @extends('layouts.dashboard')
 
+{{-- On phones the menu opens from "Lainnya" in the bottom bar, so it slides up from the bottom. --}}
+@section('sidebar-placement', 'bottom')
+
 @section('sidebar')
 <ul class="nav flex-column">
     <li class="nav-item">
         <a class="nav-link {{ request()->routeIs('student.dashboard') ? 'active' : '' }}" href="{{ route('student.dashboard') }}" @if (request()->routeIs('student.dashboard')) aria-current="page" @endif>
-            <i class="bi bi-speedometer2" aria-hidden="true"></i> <span class="nav-link__label">Dashboard</span>
+            <i class="bi bi-house" aria-hidden="true"></i> <span class="nav-link__label">Dashboard</span><span class="nav-link__short" aria-hidden="true">Beranda</span>
         </a>
     </li>
     <li class="nav-item">
         <a class="nav-link {{ request()->routeIs('student.subjects.*', 'student.assignments.*', 'student.materials.*', 'student.submissions.*') ? 'active' : '' }}" href="{{ route('student.subjects.index') }}" @if (request()->routeIs('student.subjects.*', 'student.assignments.*', 'student.materials.*', 'student.submissions.*')) aria-current="page" @endif>
-            <i class="bi bi-journal-code" aria-hidden="true"></i> <span class="nav-link__label">Mata Pelajaran Saya</span>
+            <i class="bi bi-journal-bookmark" aria-hidden="true"></i> <span class="nav-link__label">Mata Pelajaran Saya</span><span class="nav-link__short" aria-hidden="true">Mapel</span>
         </a>
     </li>
     <li class="nav-item">
         <a class="nav-link {{ request()->routeIs('student.quizzes.*') ? 'active' : '' }}" href="{{ route('student.quizzes.index') }}" @if (request()->routeIs('student.quizzes.*')) aria-current="page" @endif>
-            <i class="bi bi-patch-question" aria-hidden="true"></i> <span class="nav-link__label">Kuis</span>
+            <i class="bi bi-patch-question" aria-hidden="true"></i> <span class="nav-link__label">Kuis</span><span class="nav-link__short" aria-hidden="true">Kuis</span>
         </a>
     </li>
     <li class="nav-item">
         <a class="nav-link {{ request()->routeIs('student.grades.*') ? 'active' : '' }}" href="{{ route('student.grades.index') }}" @if (request()->routeIs('student.grades.*')) aria-current="page" @endif>
-            <i class="bi bi-award" aria-hidden="true"></i> <span class="nav-link__label">Nilai Saya</span>
+            <i class="bi bi-award" aria-hidden="true"></i> <span class="nav-link__label">Nilai Saya</span><span class="nav-link__short" aria-hidden="true">Nilai</span>
         </a>
     </li>
     <li class="nav-item">
         <a class="nav-link {{ request()->routeIs('student.discussions.*') ? 'active' : '' }}" href="{{ route('student.discussions.index') }}" @if (request()->routeIs('student.discussions.*')) aria-current="page" @endif>
-            <i class="bi bi-chat-dots" aria-hidden="true"></i> <span class="nav-link__label">Diskusi</span>
+            <i class="bi bi-chat-dots" aria-hidden="true"></i> <span class="nav-link__label">Diskusi</span><span class="nav-link__short" aria-hidden="true">Diskusi</span>
         </a>
     </li>
     <li class="nav-item">
         <a class="nav-link {{ request()->routeIs('student.announcements.*') ? 'active' : '' }}" href="{{ route('student.announcements.index') }}" @if (request()->routeIs('student.announcements.*')) aria-current="page" @endif>
-            <i class="bi bi-megaphone" aria-hidden="true"></i> <span class="nav-link__label">Pengumuman</span>
+            <i class="bi bi-megaphone" aria-hidden="true"></i> <span class="nav-link__label">Pengumuman</span><span class="nav-link__short" aria-hidden="true">Pengumuman</span>
             @include('layouts._new-announcement-badge')
         </a>
     </li>
     <li class="nav-item">
         <a class="nav-link {{ request()->routeIs('student.pdf-converter.*') ? 'active' : '' }}" href="{{ route('student.pdf-converter.index') }}" @if (request()->routeIs('student.pdf-converter.*')) aria-current="page" @endif>
-            <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> <span class="nav-link__label">Konversi PDF</span>
+            <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> <span class="nav-link__label">Konversi PDF</span><span class="nav-link__short" aria-hidden="true">PDF</span>
         </a>
     </li>
 </ul>

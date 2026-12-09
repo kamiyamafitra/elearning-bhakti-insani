@@ -43,7 +43,7 @@
     <form method="GET" action="{{ route('admin.activity-logs.index') }}" class="directory-toolbar" role="search">
         <div class="directory-search">
             <i class="bi bi-search" aria-hidden="true"></i>
-            <input type="search" name="q" class="form-control" placeholder="Cari nama pengguna atau aktivitas..." value="{{ $filters['search'] }}" aria-label="Cari log aktivitas">
+            <input type="search" name="q" class="form-control" placeholder="Cari pengguna atau aktivitas..." value="{{ $filters['search'] }}" aria-label="Cari log aktivitas">
         </div>
 
         <div class="directory-filter">

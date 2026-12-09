@@ -92,6 +92,32 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
     });
 });
 
+// Tab strips that scroll sideways on phones: mark which edge still has tabs behind it (the CSS fades
+// that edge as a "swipe for more" hint), and bring the active tab into view if it starts off-screen.
+document.querySelectorAll('.nav-tabs').forEach((tabs) => {
+    const update = () => {
+        const max = tabs.scrollWidth - tabs.clientWidth;
+        const atStart = tabs.scrollLeft <= 1;
+        const atEnd = tabs.scrollLeft >= max - 1;
+        tabs.classList.toggle('is-scroll-start', max > 1 && atStart);
+        tabs.classList.toggle('is-scroll-end', max > 1 && atEnd && !atStart);
+        tabs.classList.toggle('is-scroll-middle', max > 1 && !atStart && !atEnd);
+    };
+
+    const active = tabs.querySelector('.nav-link.active');
+    if (active && tabs.scrollWidth > tabs.clientWidth) {
+        const tabsBox = tabs.getBoundingClientRect();
+        const activeBox = active.getBoundingClientRect();
+        if (activeBox.right > tabsBox.right || activeBox.left < tabsBox.left) {
+            tabs.scrollLeft += activeBox.left - tabsBox.left - 16;
+        }
+    }
+
+    update();
+    tabs.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+});
+
 // Filter bars marked data-auto-submit apply themselves: a dropdown as soon as it changes, the search
 // box after a short pause in typing. The "Terapkan" button is then hidden (it stays when JS is off).
 document.querySelectorAll('form[data-auto-submit]').forEach((form) => {

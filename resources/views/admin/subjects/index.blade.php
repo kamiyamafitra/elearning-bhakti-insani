@@ -32,7 +32,7 @@
     @include('subjects.partials.toolbar', [
         'action' => route('admin.subjects.index'),
         'search' => $search,
-        'searchPlaceholder' => 'Cari nama atau kode mata pelajaran...',
+        'searchPlaceholder' => 'Cari nama atau kode mapel...',
         'sort' => $sort,
         'sortOptions' => [
             'name_asc' => 'Nama A–Z',

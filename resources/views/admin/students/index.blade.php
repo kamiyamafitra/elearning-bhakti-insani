@@ -66,7 +66,7 @@
                 type="search"
                 name="q"
                 class="form-control"
-                placeholder="Cari nama, email, NIS, atau NISN..."
+                placeholder="Cari nama, email, NIS, NISN..."
                 value="{{ $search }}"
                 aria-label="Cari siswa berdasarkan nama, email, NIS, atau NISN"
             >
