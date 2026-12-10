@@ -99,7 +99,7 @@ class GradeController extends Controller
 
         return redirect()
             ->route('teacher.grades.show', [$subject, $class])
-            ->with('success', 'Pengaturan nilai rapor berhasil disimpan.');
+            ->with('success', 'Pengaturan nilai tugas & kuis berhasil disimpan.');
     }
 
     public function export(Request $request, Subject $subject, Classes $class): BinaryFileResponse
@@ -115,10 +115,10 @@ class GradeController extends Controller
         $writer = new XlsxWriter;
         $writer->openToFile($path);
 
-        $header = ['No', 'NIS', 'Nama Siswa', 'Rata-rata Tugas', 'Rata-rata Kuis', 'Nilai Rapor', 'Predikat', 'Keterangan'];
-        $writer->getCurrentSheet()->setName('Nilai Rapor');
+        $header = ['No', 'NIS', 'Nama Siswa', 'Rata-rata Tugas', 'Rata-rata Kuis', 'Nilai Tugas & Kuis', 'Predikat', 'Keterangan'];
+        $writer->getCurrentSheet()->setName('Nilai Tugas & Kuis');
         $this->layoutSheet($writer->getCurrentSheet(), [6, 14, 32, 16, 16, 14, 11, 16], 3);
-        $this->addTitleRow($writer, "Nilai Rapor {$subject->name} - {$class->name} (".($class->academicYear?->name ?? '-').')', count($header));
+        $this->addTitleRow($writer, "Nilai Tugas & Kuis {$subject->name} - {$class->name} (".($class->academicYear?->name ?? '-').')', count($header));
         $this->addNoteRow($writer, "Bobot: Tugas {$setting->assignment_weight}% · Kuis {$setting->quiz_weight}% · KKM {$setting->passing_score} · Tugas/kuis yang tidak dikerjakan dihitung 0", count($header));
         $writer->addRow($this->headerRow($header));
 
@@ -169,7 +169,7 @@ class GradeController extends Controller
 
         $writer->close();
 
-        return response()->download($path, 'nilai-rapor-'.Str::slug($subject->name).'-'.Str::slug($class->name).'.xlsx', [
+        return response()->download($path, 'nilai-tugas-kuis-'.Str::slug($subject->name).'-'.Str::slug($class->name).'.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend();
     }

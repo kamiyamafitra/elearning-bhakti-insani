@@ -2,7 +2,7 @@
 
 @section('title', 'Nilai Saya')
 @section('page-title', 'Nilai Saya')
-@section('page-description', 'Nilai rapor sementara dan rincian nilai tugas serta kuis per mata pelajaran.')
+@section('page-description', 'Nilai tugas & kuis per mata pelajaran beserta rinciannya. Belum termasuk absensi, UTS, dan UAS.')
 
 @section('content')
 @if ($subjects->isEmpty())
@@ -29,7 +29,7 @@
         <div class="stat-grid">
             <div class="card card-dashboard stat-tile">
                 <div class="stat-icon flex-shrink-0"><i class="bi bi-graph-up" aria-hidden="true"></i></div>
-                <div class="min-w-0"><div class="stat-tile__label">Rata-rata Nilai Rapor</div><div class="stat-tile__value">{{ $finals->isNotEmpty() ? number_format($finals->avg(), 1, ',', '.') : '-' }}</div></div>
+                <div class="min-w-0"><div class="stat-tile__label">Rata-rata Nilai Tugas & Kuis</div><div class="stat-tile__value">{{ $finals->isNotEmpty() ? number_format($finals->avg(), 1, ',', '.') : '-' }}</div></div>
             </div>
             <div class="card card-dashboard stat-tile">
                 <div class="stat-icon flex-shrink-0"><i class="bi bi-check2-circle" aria-hidden="true"></i></div>
@@ -56,7 +56,7 @@
             <div class="card-body">
                 <div class="report-summary mb-3">
                     <div class="report-summary__final">
-                        <div class="report-summary__label">Nilai Rapor</div>
+                        <div class="report-summary__label">Nilai Tugas & Kuis</div>
                         <div class="report-summary__value {{ $report['passed'] === false ? 'text-danger' : '' }}">
                             {{ $report['final'] !== null ? number_format($report['final'], 1, ',', '.') : '-' }}
                         </div>
@@ -110,7 +110,7 @@
                                                 <span class="badge text-bg-warning">Belum dinilai</span>
                                                 @break
                                             @case('missing')
-                                                <span class="badge text-bg-danger" title="Dihitung 0 di nilai rapor">Tidak dikerjakan</span>
+                                                <span class="badge text-bg-danger" title="Dihitung 0 di nilai tugas & kuis">Tidak dikerjakan</span>
                                                 @break
                                             @default
                                                 <span class="text-muted small" title="Belum lewat batas waktu">Belum dikerjakan</span>
@@ -128,7 +128,7 @@
     @endforeach
 
     <p class="small text-muted mb-0">
-        Nilai rapor bersifat sementara dan dapat berubah selama semester berjalan. Tugas dan kuis yang tidak dikerjakan setelah batas waktu dihitung 0.
+        Nilai tugas & kuis hanya dihitung dari tugas dan kuis di e-learning, bukan nilai rapor akhir. Absensi, UTS, dan UAS dinilai terpisah oleh guru. Nilai dapat berubah selama semester berjalan, dan tugas atau kuis yang tidak dikerjakan setelah batas waktu dihitung 0.
     </p>
 @endif
 @endsection

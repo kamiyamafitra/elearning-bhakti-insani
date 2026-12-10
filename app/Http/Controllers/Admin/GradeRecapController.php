@@ -80,9 +80,9 @@ class GradeRecapController extends Controller
 
         // Report card grades: one column per subject with the weighted final grade and its letter.
         $reportHeader = ['No', 'NIS', 'Nama Siswa', ...$recap['subjects']->map(fn (array $subjectRecap) => $subjectRecap['subject']->name), 'Mapel Belum Tuntas'];
-        $reportSheet = $writer->addNewSheetAndMakeItCurrent()->setName('Nilai Rapor');
+        $reportSheet = $writer->addNewSheetAndMakeItCurrent()->setName('Nilai Tugas & Kuis');
         $this->layoutSheet($reportSheet, $this->columnWidths(count($reportHeader)), 2);
-        $this->addTitleRow($writer, "Nilai Rapor {$class->name} - Tahun ajaran ".($class->academicYear?->name ?? '-'), count($reportHeader));
+        $this->addTitleRow($writer, "Nilai Tugas & Kuis {$class->name} - Tahun ajaran ".($class->academicYear?->name ?? '-'), count($reportHeader));
         $writer->addRow($this->headerRow($reportHeader));
 
         foreach ($recap['students'] as $index => $student) {
@@ -99,13 +99,13 @@ class GradeRecapController extends Controller
 
         $this->addFilter($writer, 2, count($reportHeader));
 
-        $usedSheetNames = ['ringkasan' => true, 'nilai rapor' => true];
+        $usedSheetNames = ['ringkasan' => true, 'nilai tugas & kuis' => true];
 
         foreach ($recap['subjects'] as $subjectRecap) {
             $subjectHeader = [
                 'No', 'NIS', 'Nama Siswa',
                 ...$subjectRecap['assignments']->map(fn (object $column) => "{$column->title} (maks {$column->max_score})"),
-                'Rata-rata', 'Tidak Mengumpulkan', 'Nilai Rapor', 'Predikat', 'Keterangan',
+                'Rata-rata', 'Tidak Mengumpulkan', 'Nilai Tugas & Kuis', 'Predikat', 'Keterangan',
             ];
             $sheet = $writer->addNewSheetAndMakeItCurrent()->setName($this->sheetName($subjectRecap['subject']->name, $usedSheetNames));
             $this->layoutSheet($sheet, $this->columnWidths(count($subjectHeader)), 2);

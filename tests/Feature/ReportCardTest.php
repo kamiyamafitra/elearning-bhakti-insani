@@ -182,14 +182,14 @@ class ReportCardTest extends TestCase
         $response = $this->actingAs($this->teacher)->get(route('teacher.grades.export', [$this->subject, $this->class]));
 
         $response->assertOk();
-        $response->assertDownload('nilai-rapor-jaringan-dasar-x-tkj-1.xlsx');
+        $response->assertDownload('nilai-tugas-kuis-jaringan-dasar-x-tkj-1.xlsx');
 
         $sheets = $this->readSheets($response->getFile()->getPathname());
 
-        $this->assertSame(['Nilai Rapor', 'Rincian'], array_keys($sheets));
-        $this->assertSame(['No', 'NIS', 'Nama Siswa', 'Rata-rata Tugas', 'Rata-rata Kuis', 'Nilai Rapor', 'Predikat', 'Keterangan'], $sheets['Nilai Rapor'][2]);
-        $this->assertSame([1, '24001', 'Andi Saputra', 85, 70, 79, 'C', 'Tuntas'], $sheets['Nilai Rapor'][3]);
-        $this->assertSame([2, '24002', 'Bunga Lestari', 25, 0, 15, 'D', 'Belum tuntas'], $sheets['Nilai Rapor'][4]);
+        $this->assertSame(['Nilai Tugas & Kuis', 'Rincian'], array_keys($sheets));
+        $this->assertSame(['No', 'NIS', 'Nama Siswa', 'Rata-rata Tugas', 'Rata-rata Kuis', 'Nilai Tugas & Kuis', 'Predikat', 'Keterangan'], $sheets['Nilai Tugas & Kuis'][2]);
+        $this->assertSame([1, '24001', 'Andi Saputra', 85, 70, 79, 'C', 'Tuntas'], $sheets['Nilai Tugas & Kuis'][3]);
+        $this->assertSame([2, '24002', 'Bunga Lestari', 25, 0, 15, 'D', 'Belum tuntas'], $sheets['Nilai Tugas & Kuis'][4]);
         $this->assertSame([2, '24002', 'Bunga Lestari', 'Tidak mengumpulkan', 25, 'Tidak mengumpulkan', '-'], $sheets['Rincian'][3]);
     }
 
@@ -220,7 +220,7 @@ class ReportCardTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.grades.index', ['class_id' => $this->class->id, 'subject_id' => $this->subject->id]))
             ->assertOk()
-            ->assertSee('Nilai Rapor')
+            ->assertSee('Nilai Tugas & Kuis', false)
             ->assertSee('79,0')
             ->assertSee('Tugas 60% · Kuis 40%, KKM 75');
     }

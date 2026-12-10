@@ -92,7 +92,7 @@
                             <th scope="col" class="text-center">Rata-rata</th>
                             <th scope="col" class="text-center small">Tidak Mengumpulkan</th>
                             @if ($selectedSubject)
-                                <th scope="col" class="text-center">Nilai Rapor</th>
+                                <th scope="col" class="text-center">Nilai Tugas & Kuis</th>
                                 <th scope="col" class="text-center small">Predikat</th>
                             @endif
                         </tr>
@@ -153,7 +153,7 @@
                 dihitung terpisah di kolom Tidak Mengumpulkan dan tidak dianggap bernilai 0.
                 @if ($selectedSubject)
                     @php($setting = $selectedSubject['setting'])
-                    <br>Nilai Rapor memakai bobot guru (Tugas {{ $setting->assignment_weight }}% · Kuis {{ $setting->quiz_weight }}%, KKM {{ $setting->passing_score }}); di nilai rapor, tugas/kuis yang tidak dikerjakan dihitung 0.
+                    <br>Nilai Tugas & Kuis memakai bobot guru (Tugas {{ $setting->assignment_weight }}% · Kuis {{ $setting->quiz_weight }}%, KKM {{ $setting->passing_score }}); di sini tugas/kuis yang tidak dikerjakan dihitung 0. Nilai ini belum termasuk absensi, UTS, dan UAS.
                 @endif
                 @if ($selectedSubject && $selectedSubject['assignments']->isEmpty())
                     <br>Belum ada tugas yang diterbitkan untuk mata pelajaran ini.

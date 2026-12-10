@@ -136,12 +136,12 @@ class GradeRecapTest extends TestCase
 
         $sheets = $this->readSheets($response->getFile()->getPathname());
 
-        $this->assertSame(['Ringkasan', 'Nilai Rapor', 'Basis Data', 'Jaringan Dasar'], array_keys($sheets));
+        $this->assertSame(['Ringkasan', 'Nilai Tugas & Kuis', 'Basis Data', 'Jaringan Dasar'], array_keys($sheets));
         $this->assertSame(['No', 'NIS', 'Nama Siswa', 'Basis Data', 'Jaringan Dasar', 'Rata-rata', 'Tidak Mengumpulkan'], $sheets['Ringkasan'][1]);
         $this->assertSame([1, '24001', 'Andi Saputra', '-', 85, 85, 0], $sheets['Ringkasan'][2]);
-        $this->assertSame(['No', 'NIS', 'Nama Siswa', 'Basis Data', 'Jaringan Dasar', 'Mapel Belum Tuntas'], $sheets['Nilai Rapor'][1]);
-        $this->assertSame([1, '24001', 'Andi Saputra', '-', '85,0 (B)', 0], $sheets['Nilai Rapor'][2]);
-        $this->assertSame([2, '24002', 'Bunga Lestari', '-', '0,0 (D)', 1], $sheets['Nilai Rapor'][3]);
+        $this->assertSame(['No', 'NIS', 'Nama Siswa', 'Basis Data', 'Jaringan Dasar', 'Mapel Belum Tuntas'], $sheets['Nilai Tugas & Kuis'][1]);
+        $this->assertSame([1, '24001', 'Andi Saputra', '-', '85,0 (B)', 0], $sheets['Nilai Tugas & Kuis'][2]);
+        $this->assertSame([2, '24002', 'Bunga Lestari', '-', '0,0 (D)', 1], $sheets['Nilai Tugas & Kuis'][3]);
         $this->assertSame([2, '24002', 'Bunga Lestari', 'Tidak mengumpulkan', '-', 1], [
             $sheets['Jaringan Dasar'][3][0], $sheets['Jaringan Dasar'][3][1], $sheets['Jaringan Dasar'][3][2],
             $sheets['Jaringan Dasar'][3][3], $sheets['Jaringan Dasar'][3][4], $sheets['Jaringan Dasar'][3][5],

@@ -129,7 +129,7 @@ class ReportCardSetting extends Model
 
     public function activityLabel(): string
     {
-        return 'pengaturan nilai rapor';
+        return 'pengaturan nilai tugas & kuis';
     }
 
     public function activityName(): ?string

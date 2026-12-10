@@ -20,7 +20,7 @@ class AuthenticationTest extends TestCase
         $response->assertOk();
         $response->assertSee('SMK Bhakti Insani');
         $response->assertSee('Username (NIS / NIP)');
-        $response->assertSee('Masukkan NIS, NIP, atau username administrator');
+        $response->assertSee('NIS, NIP, atau username admin');
         $response->assertSee('Siswa memakai NIS');
         $response->assertSee('Masuk');
         $response->assertDontSee('Masuk sebagai Siswa');

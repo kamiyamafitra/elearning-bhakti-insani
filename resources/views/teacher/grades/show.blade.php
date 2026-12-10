@@ -1,7 +1,7 @@
 @extends('teacher.layouts.dashboard')
 
-@section('title', "Nilai Rapor {$subject->name} - {$class->name}")
-@section('page-title', "Nilai Rapor {$subject->name}")
+@section('title', "Nilai Tugas & Kuis {$subject->name} - {$class->name}")
+@section('page-title', "Nilai Tugas & Kuis {$subject->name}")
 @section('page-description', "{$class->name} · Tahun ajaran ".($class->academicYear?->name ?? '-'))
 
 @section('content')
@@ -99,13 +99,13 @@
 @if ($ungradedTotal > 0)
     <div class="alert alert-warning">
         <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>
-        Ada {{ $ungradedTotal }} pengumpulan yang belum dinilai. Nilai rapor akan berubah setelah pengumpulan tersebut dinilai.
+        Ada {{ $ungradedTotal }} pengumpulan yang belum dinilai. Nilai tugas & kuis akan berubah setelah pengumpulan tersebut dinilai.
     </div>
 @endif
 
 <div class="card card-dashboard">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Daftar Nilai Rapor</h5>
+        <h5 class="mb-0">Daftar Nilai Tugas & Kuis</h5>
         <span class="badge text-bg-light">Tugas {{ $setting->assignment_weight }}% · Kuis {{ $setting->quiz_weight }}% · KKM {{ $setting->passing_score }}</span>
     </div>
     <div class="card-body">
@@ -123,7 +123,7 @@
                             <th scope="col">Siswa</th>
                             <th scope="col" class="text-center">Rata-rata Tugas</th>
                             <th scope="col" class="text-center">Rata-rata Kuis</th>
-                            <th scope="col" class="text-center">Nilai Rapor</th>
+                            <th scope="col" class="text-center">Nilai Tugas & Kuis</th>
                             <th scope="col" class="text-center">Predikat</th>
                             <th scope="col" class="text-center">Keterangan</th>
                         </tr>
@@ -167,7 +167,7 @@
 
         <p class="small text-muted mb-0">
             Nilai dalam skala 0–100. Tugas dan kuis yang tidak dikerjakan setelah batas waktu dihitung 0; yang belum lewat batas waktu atau belum dinilai belum dihitung.
-            Jika salah satu jenis penilaian belum ada, nilai rapor memakai jenis yang sudah ada saja.
+            Jika salah satu jenis penilaian belum ada, nilai tugas & kuis memakai jenis yang sudah ada saja. Nilai ini belum termasuk absensi, UTS, dan UAS.
         </p>
     </div>
 </div>

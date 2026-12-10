@@ -2,12 +2,12 @@
 
 @section('title', 'Penilaian')
 @section('page-title', 'Penilaian')
-@section('page-description', 'Nilai rapor per kelas dan pengumpulan tugas yang masih perlu dinilai.')
+@section('page-description', 'Nilai tugas & kuis per kelas dan pengumpulan tugas yang masih perlu dinilai.')
 
 @section('content')
 <div class="card card-dashboard mb-3">
     <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Nilai Rapor per Kelas</h5>
+        <h5 class="mb-0">Nilai Tugas & Kuis per Kelas</h5>
         <span class="badge text-bg-light">{{ $assignments->count() }} Penugasan</span>
     </div>
     <div class="card-body">
@@ -39,7 +39,7 @@
                                 <td class="text-end">
                                     @if ($assignment->subject && $assignment->class)
                                         <a href="{{ route('teacher.grades.show', [$assignment->subject, $assignment->class]) }}" class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-journal-check me-1" aria-hidden="true"></i>Nilai Rapor
+                                            <i class="bi bi-journal-check me-1" aria-hidden="true"></i>Nilai Tugas & Kuis
                                         </a>
                                     @endif
                                 </td>
