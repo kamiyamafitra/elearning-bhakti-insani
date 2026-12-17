@@ -29,15 +29,17 @@
                 <span class="form-label d-block">Pilihan Jawaban</span>
                 <p class="small text-muted">Isi {{ \App\Models\QuizQuestion::MIN_OPTIONS }} sampai {{ \App\Models\QuizQuestion::MAX_OPTIONS }} pilihan, lalu tandai satu jawaban yang benar.</p>
 
+                <div data-option-list>
                 @foreach (range(0, \App\Models\QuizQuestion::MAX_OPTIONS - 1) as $optionIndex)
                     <div class="input-group mb-2">
                         <label class="input-group-text input-group-radio">
                             <input type="radio" name="questions[{{ $index }}][correct_option]" value="{{ $optionIndex }}" class="form-check-input mt-0" aria-label="Tandai pilihan {{ chr(65 + $optionIndex) }} sebagai jawaban benar" @checked((string) old("questions.{$index}.correct_option") === (string) $optionIndex)>
                         </label>
                         <span class="input-group-text">{{ chr(65 + $optionIndex) }}</span>
-                        <input type="text" name="questions[{{ $index }}][options][{{ $optionIndex }}]" class="form-control" value="{{ old("questions.{$index}.options.{$optionIndex}") }}" maxlength="1000" aria-label="Pilihan {{ chr(65 + $optionIndex) }}">
+                        <input type="text" name="questions[{{ $index }}][options][{{ $optionIndex }}]" class="form-control" value="{{ old("questions.{$index}.options.{$optionIndex}") }}" maxlength="1000" aria-label="Pilihan {{ chr(65 + $optionIndex) }}" enterkeyhint="next" data-option-input>
                     </div>
                 @endforeach
+                </div>
 
                 @error("questions.{$index}.options")
                     <div class="text-danger small">{{ $message }}</div>

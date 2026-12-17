@@ -4,6 +4,28 @@ import { initFilePreview } from './file-preview';
 
 initFilePreview();
 
+// Quiz answer options: Enter and Arrow Down go to the next option, Arrow Up and Shift+Enter to the previous one.
+// Enter never submits the form from here, so a teacher can type A to E in one go and save with the button.
+// Listening on the document also covers question cards added later on the page.
+document.addEventListener('keydown', (event) => {
+    const input = event.target.closest?.('[data-option-input]');
+    const step = { Enter: event.shiftKey ? -1 : 1, ArrowDown: 1, ArrowUp: -1 }[event.key];
+
+    if (!input || step === undefined || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const options = [...input.closest('[data-option-list]').querySelectorAll('[data-option-input]')];
+    const target = options[options.indexOf(input) + step];
+
+    if (target) {
+        target.focus();
+        target.setSelectionRange(target.value.length, target.value.length);
+    }
+});
+
 const rememberSetting = (key, value) => {
     try {
         localStorage.setItem(key, value);
