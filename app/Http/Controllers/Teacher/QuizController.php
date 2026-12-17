@@ -10,6 +10,7 @@ use App\Models\StudentProfile;
 use App\Models\Subject;
 use App\Models\TeachingAssignment;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -73,7 +74,13 @@ class QuizController extends Controller
         QuizAttempt::finalizeExpired([$quiz->id]);
 
         $quiz->load(['subject:id,code,name', 'class:id,name', 'questions.options']);
-        $attempts = $quiz->attempts()->withCount('answers')->get()->keyBy('student_id');
+        $attempts = $quiz->attempts()
+            ->withCount([
+                'answers',
+                'answers as correct_answers_count' => fn (Builder $query) => $query->whereHas('option', fn (Builder $option) => $option->where('is_correct', true)),
+            ])
+            ->get()
+            ->keyBy('student_id');
 
         $studentIds = StudentProfile::where('class_id', $quiz->class_id)->pluck('user_id')->merge($attempts->keys())->unique();
         $students = User::with('studentProfile:id,user_id,nis')->whereIn('id', $studentIds)->orderBy('name')->get(['id', 'name']);

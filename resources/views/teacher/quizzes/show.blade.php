@@ -140,6 +140,8 @@
                             <th scope="col">NIS</th>
                             <th scope="col">Status</th>
                             <th scope="col" class="text-center">Dijawab</th>
+                            <th scope="col" class="text-center">Benar</th>
+                            <th scope="col" class="text-center">Salah</th>
                             <th scope="col" class="text-center">Nilai</th>
                         </tr>
                     </thead>
@@ -165,6 +167,9 @@
                                     @endif
                                 </td>
                                 <td class="text-center">{{ $attempt ? $attempt->answers_count.'/'.$quiz->questions->count() : '-' }}</td>
+                                {{-- Counted only once submitted, like the score; Salah is answered but wrong, so unanswered questions are left out. --}}
+                                <td class="text-center text-success fw-semibold">{{ $attempt?->isSubmitted() ? $attempt->correct_answers_count : '-' }}</td>
+                                <td class="text-center text-danger fw-semibold">{{ $attempt?->isSubmitted() ? $attempt->answers_count - $attempt->correct_answers_count : '-' }}</td>
                                 <td class="text-center fw-semibold">{{ $attempt?->isSubmitted() ? number_format($attempt->score, 1, ',', '.') : '-' }}</td>
                             </tr>
                         @endforeach

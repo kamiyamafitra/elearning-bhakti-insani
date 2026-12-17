@@ -414,6 +414,34 @@ class QuizPresentationTest extends TestCase
             });
     }
 
+    public function test_leaderboard_counts_correct_and_wrong_answers_once_submitted(): void
+    {
+        $quiz = $this->makeQuiz();
+        $questions = collect(range(1, 3))->map(fn () => $this->addQuestion($quiz)->load('options'));
+        $working = $this->makeStudent($this->class, 'Fajar', '24006');
+
+        $attempt = QuizAttempt::create(['quiz_id' => $quiz->id, 'student_id' => $this->student->id, 'question_order' => $questions->pluck('id')->all(), 'started_at' => now(), 'deadline_at' => now()->addMinutes(10)]);
+        $attempt->saveAnswer($questions[0]->id, $questions[0]->options->firstWhere('is_correct', true)->id);
+        $attempt->saveAnswer($questions[1]->id, $questions[1]->options->firstWhere('is_correct', false)->id);
+        $attempt->finalize();
+
+        $inProgress = QuizAttempt::create(['quiz_id' => $quiz->id, 'student_id' => $working->id, 'question_order' => $questions->pluck('id')->all(), 'started_at' => now(), 'deadline_at' => now()->addMinutes(10)]);
+        $inProgress->saveAnswer($questions[0]->id, $questions[0]->options->firstWhere('is_correct', true)->id);
+
+        $this->actingAs($this->teacher)->get(route('teacher.quizzes.show', $quiz))
+            ->assertSeeInOrder(['Benar', 'Salah', 'Nilai'])
+            ->assertViewHas('leaderboard', function (Collection $rows) use ($working): bool {
+                $submitted = $rows->firstWhere('student.id', $this->student->id)['attempt'];
+                $unfinished = $rows->firstWhere('student.id', $working->id)['attempt'];
+
+                // One right, one wrong and one left blank: the blank one is neither.
+                return $submitted->correct_answers_count === 1
+                    && $submitted->answers_count - $submitted->correct_answers_count === 1
+                    && $unfinished->correct_answers_count === 1
+                    && ! $unfinished->isSubmitted();
+            });
+    }
+
     private function finishAttempt(Quiz $quiz, User $student, float $score, mixed $submittedAt): void
     {
         QuizAttempt::create([
