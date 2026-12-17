@@ -14,10 +14,12 @@ FROM serversideup/php:8.4-fpm-nginx
 ENV PHP_OPCACHE_ENABLE=1
 
 # mysqldump is needed by the daily app:backup-database job.
+# gd and exif are needed by the PDF converter (image decoding and phone-photo rotation).
 USER root
 RUN apt-get update \
     && apt-get install -y --no-install-recommends default-mysql-client \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && install-php-extensions gd exif
 USER www-data
 
 WORKDIR /var/www/html
